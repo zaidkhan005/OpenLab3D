@@ -1,6 +1,8 @@
 # ADR-0001: Project and Content Licensing
 
-- Status: Proposed (code licence is Confirmed by the existing repository)
+- Status: **Accepted** (code licence was already Confirmed by the existing
+  repository; content and asset licences accepted by the owner's grant of full
+  decision authority on 2026-12-23)
 - Date: 2026-12-23
 
 ## Context
@@ -9,14 +11,13 @@ The repository already contains `LICENSE` = MPL-2.0 and a single commit. The
 project must be free and open source, allow third-party experiments/assets, and
 respect third-party licences when bundling tools (some GPL/LGPL).
 
-## Decision (proposed)
+## Decision (accepted 2026-12-23)
 
 1. Application code stays under **MPL-2.0** (file-level copyleft; compatible with
    GPL/LGPL works as a larger work under §3.3).
-2. Official experiment definitions and educational content: **CC BY-SA 4.0**
-   (proposed).
+2. Official experiment definitions and educational content: **CC BY-SA 4.0**.
 3. Official 3D assets: **CC BY 4.0** unless a third-party licence applies;
-   provenance and licence are mandatory per asset (proposed).
+   provenance and licence are mandatory per asset.
 4. Third-party components keep their own licences; GPL/LGPL sidecars follow
    `docs/licensing/licence-policy.md`.
 
@@ -24,7 +25,9 @@ respect third-party licences when bundling tools (some GPL/LGPL).
 
 - Users can build on experiments; derived experiments stay open (share-alike).
 - Content licences must be shown in the Library UI and manifests.
-- Needs owner confirmation (OQ-01) before official packages are published.
+- OQ-01 is closed. Exported `.olpkg` manifests carry `CC-BY-SA-4.0`, and the
+  licence is recorded in installed-package records and shown in the Library.
+  Third-party packages keep their own licence field.
 
 ## Alternatives
 

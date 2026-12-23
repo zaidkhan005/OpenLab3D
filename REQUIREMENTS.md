@@ -222,7 +222,7 @@ were observed in the payload. This conflicts with PRIV-04/OFF-06 and is a risk
 
 | ID | Question | Where addressed |
 | --- | --- | --- |
-| OQ-01 | Content and asset licence (CC BY-SA 4.0 for experiments, CC BY 4.0 for assets?) | ADR-0001, docs/licensing/licence-policy.md |
+| OQ-01 | Content and asset licence (CC BY-SA 4.0 for experiments, CC BY 4.0 for assets?) | **Decided 2026-12-23:** ADR-0001 accepted (CC BY-SA 4.0 for experiments/content, CC BY 4.0 for assets) |
 | OQ-02 | Which tracking runtime path wins: webview WASM, native sidecar, or hybrid? | research/benchmark-methodology/tracking-benchmark-plan.md (M1) |
 | OQ-03 | Is WebGPU available in WKWebView on supported macOS versions in practice? (Evidence is mixed; WebGL2 is the baseline.) | ADR-0003, M1 probe |
 | OQ-04 | Havok or Rapier for interaction physics (determinism, joints, grasp constraints)? | M1 prototype |
@@ -251,7 +251,7 @@ tested; the rest is listed. Evidence is in `docs/testing/test-report.md`.
 | FR-05 | Partial | No account, no paid API, no runtime network requests. Install/build currently needs npm; packaged offline installer does not exist |
 | FR-06 | Partial | Projects, experiments, measurements, results, graphs, reports, saved runs work. No import of external datasets |
 | FR-07, PRIV-01..03 | Partial | Tracking status shown; no camera is ever opened in this build (trivially private). Camera on/off control becomes meaningful with a provider |
-| FR-08, ACC-03, ACC-06 | Partial | Keyboard and mouse cover every function. Gamepad not implemented |
+| FR-08, ACC-03, ACC-06 | Partial | Keyboard and mouse cover every function. Standard gamepad mapping implemented and unit-tested plus browser-checked with a synthetic pad; no physical gamepad test |
 | FR-09 | Not implemented | Calibration/recentre/sensitivity UI for tracking controllers not built |
 | FR-10, FR-12..FR-17 | Partial | Interfaces, confidence gating, state machine, grasp constraint and both locomotion profiles implemented and unit-tested with synthetic input; no camera provider, so not functional end-to-end |
 | FR-11 | Implemented | Looking never selects; explicit click selection; separate states tested |
@@ -264,7 +264,7 @@ tested; the rest is listed. Evidence is in `docs/testing/test-report.md`.
 | FR-25 | Partial | Mean, standard error, OLS fit, r², uncertainty propagation, significant-figure formatting; no curve fit library, statistics UI beyond experiment analyses |
 | FR-26, FR-28 | Partial | CSV (measurements, results), JSON (run), self-contained HTML report with measured/calculated/assumed labels; PDF and PNG/SVG file export not implemented (print to PDF from HTML) |
 | FR-27 | Partial | Assessment questions with answers and viva prompts per experiment; scope still open (OQ-09) |
-| FR-29..FR-33 | Partial | Built-in packages work offline; installed records and removal-keeps-records logic tested; JSON export/import (session-only); no downloads, version resolution, signatures or `.olpkg` ZIP |
+| FR-29..FR-33 | Partial | Built-in packages work offline; `.olpkg` export/import with manifest, SHA-256 file checks and app-version range; imported packages persist on the device; remove keeps runs (tested and browser-checked). No downloads, version resolution or signatures (ADR-0017) |
 | FR-34..FR-37 | Partial | Packages carry identity, objectives, procedure, equations, assumptions, limitations, references, validation record; schema subset validated; imported packages can be used if their solver exists |
 | FR-38..FR-40, FR-43 | Implemented | Orchestrator start/pause/reset/step, events, snapshots; fixed-step independent of render rate; identical results for same seed (tested) |
 | FR-41 | Implemented | Solver modules behind a common interface; no physics engine used as a solver |
@@ -275,8 +275,8 @@ tested; the rest is listed. Evidence is in `docs/testing/test-report.md`.
 | PERF-07 | Implemented and tested | Orchestrator frame-rate independence test (30 vs 144 fps) |
 | PERF-08 | Not started | Tracking benchmark not run |
 | OFF-01..OFF-02 | Implemented for web build | After install/build, no runtime network requests; no CDN; fonts are system fonts |
-| OFF-03..OFF-05 | Partial | JSON file import works (session-only); no downloads, pause/resume, updates |
+| OFF-03..OFF-05 | Partial | Offline install from a local `.olpkg` or JSON file works and persists; no downloads, pause/resume or updates |
 | OFF-06, PRIV-04, PRIV-05 | Not applicable yet | No outgoing network code; no tracking provider; becomes testable with ADR-0014 follow-up |
 | PRIV-06 | Implemented | Local storage only (IndexedDB); no account |
-| ACC-01, ACC-02, ACC-04, ACC-05, ACC-07 | Partial | No experiment requires standing; every function reachable seated with keyboard/mouse; text size/contrast/reduced-motion options and sustained-flexion checks not implemented (no tracking) |
-| PLAT-01..PLAT-06, NFR-01..NFR-07 | Partial / not verified | Runs in Chromium on Linux only (with software WebGL2). Windows/macOS, 8 GB M2, signing, SQLite and sidecars not verified or not built. Module boundaries (§ARCHITECTURE 8) and plain-language errors are implemented |
+| ACC-01, ACC-02, ACC-04, ACC-05, ACC-07 | Partial | No experiment requires standing; every function reachable seated with keyboard/mouse; text size (100/115/130 %), high-contrast colours and reduced-motion options implemented and browser-checked; no screen-reader audit or keyboard-only pass; sustained-flexion checks need a tracking provider |
+| PLAT-01..PLAT-06, NFR-01..NFR-07 | Partial / not verified | Runs in Chromium on Linux only (with software WebGL2). Windows/macOS, 8 GB M2, signing, SQLite and sidecars not verified or not built. Module boundaries (§ARCHITECTURE 8), plain-language errors and per-file SHA-256 integrity (NFR-04, no signatures) are implemented; CI workflow file added |

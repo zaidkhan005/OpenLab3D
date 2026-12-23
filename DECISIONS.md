@@ -8,7 +8,7 @@ are in `docs/decisions/`.
 
 | ID | Decision | Status | Would change it if... |
 | --- | --- | --- | --- |
-| [ADR-0001](docs/decisions/ADR-0001-licence.md) | Keep code under MPL-2.0; propose CC BY-SA 4.0 for experiments/content and CC BY 4.0 for official assets | Proposed (code licence Confirmed) | Owner chooses another content licence |
+| [ADR-0001](docs/decisions/ADR-0001-licence.md) | Keep code under MPL-2.0; CC BY-SA 4.0 for experiments/content and CC BY 4.0 for official assets | Accepted (2026-12-23, under the owner's grant of full authority; OQ-01 closed) | Owner chooses another content licence |
 | [ADR-0002](docs/decisions/ADR-0002-desktop-shell.md) | Tauri 2 + React + TypeScript + Vite | Proposed (React/TS/Vite in use; Tauri shell not built yet, see ADR-0011) | WKWebView graphics probe fails or blocks 3D performance on a target; then Electron or native rendering |
 | [ADR-0003](docs/decisions/ADR-0003-rendering.md) | Babylon.js; WebGL2 baseline; WebGPU optional; probe in M1 | Proposed (Babylon.js + WebGL2 in use since 2026-12-23; WebGPU/WebView probe still open) | Probe shows Three.js or another engine is clearly better on target hardware; or WebGPU is needed and unavailable |
 | [ADR-0004](docs/decisions/ADR-0004-tracking.md) | Modular tracking with coordinated scheduling (hybrid); MediaPipe Tasks Vision as leading candidate; telemetry blocked; final stack by benchmark | Under investigation (boundary and controllers implemented; no provider bundled, ADR-0014) | Benchmark M1-02 shows another stack or native sidecar is clearly better |
@@ -24,6 +24,7 @@ are in `docs/decisions/`.
 | [ADR-0014](docs/decisions/ADR-0014-tracking-provider-deferred.md) | No camera tracking provider bundled; NullTrackingRuntime reports unavailable; keyboard and mouse are complete | Accepted (temporary implementation decision, 2026-12-23) | A pinned, network-blocked provider is benchmarked and verified |
 | [ADR-0015](docs/decisions/ADR-0015-interaction-physics-deferred.md) | No Havok/Rapier integration yet; apparatus motion is visual and parameter-driven; spring-damper grasp exists only as a tested component | Accepted (temporary implementation decision, 2026-12-23) | Physics prototype M1-05 passes |
 | [ADR-0016](docs/decisions/ADR-0016-validation-status.md) | Experiments stay "experimental" after numerical reference cases pass until target-platform, usability and review evidence exists | Accepted (implementation decision, 2026-12-23) | The listed evidence exists for a specific experiment |
+| [ADR-0017](docs/decisions/ADR-0017-olpkg-v01-subset.md) | `.olpkg` v0.1 subset: stored ZIP, manifest + SHA-256 file records, integrity-checked offline import with persistent local install, remove keeps runs; no signatures, no index, no downloads | Accepted (implementation decision, 2026-12-23) | Signing keys and a hosting model exist |
 
 ## Rejected approaches (recorded so they are not re-opened without new evidence)
 

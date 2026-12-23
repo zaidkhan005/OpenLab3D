@@ -151,13 +151,14 @@ subset; deviations are recorded in ADR-0011 to ADR-0016.
 | --- | --- | --- |
 | Presentation | `src/App.tsx`, `src/ui/` | Implemented (React 19): experiment selector, apparatus controls, data/analysis, procedure, theory, report preview, library, controls/status panels |
 | 3D rendering | `src/scene/LabScene.ts` | Implemented (Babylon.js 9, WebGL2): lab room, procedural apparatus for four experiments, labels, displays, picking outlines, first-person camera |
-| Interaction | `src/interaction/controls.ts`, `grasp.ts`, `tracking.ts` | State machine, seated/standing locomotion, `SpringGrasp` component, `TrackingRuntime` interface and `NullTrackingRuntime`. No camera provider. `SpringGrasp` is not yet connected to the scene |
+| Interaction | `src/interaction/controls.ts`, `grasp.ts`, `tracking.ts`, `gamepad.ts` | State machine, seated/standing locomotion, `SpringGrasp` component, `TrackingRuntime` interface and `NullTrackingRuntime`, standard gamepad mapping with edge detection. No camera provider. `SpringGrasp` is not yet connected to the scene |
 | Orchestration | `src/core/orchestrator.ts`, `rng.ts` | Implemented in-process: fixed-step clock, command/event log, seeded readings, snapshot/restore. No JSON-RPC, timeout or cancellation protocol yet |
 | Physics interaction | – | Not implemented (ADR-0015). Manipulation changes model parameters/inputs instead |
 | Scientific models | `src/solvers/shm.ts`, `circuit.ts`, `optics.ts`, `titration.ts` | Four Tier 0 modules in TypeScript, in-process. Python and sidecar tiers not built |
 | Instrumentation | `src/core/measurement.ts`, `src/instruments/catalog.ts` | Implemented: six instrument models with calibration, seeded noise, quantisation, uncertainty budget |
 | Analysis and reporting | `src/analysis/stats.ts`, `experimentAnalysis.ts`, `export.ts`, `graphSvg.ts` | Implemented: statistics, OLS, propagation, steepest-point estimate, CSV/JSON/HTML export, SVG graphs |
-| Data | `src/storage/store.ts` | Web subset: `WorkspaceBackend` interface, IndexedDB backend, memory backend. No SQLite |
+| Data | `src/storage/store.ts` | Web subset: `WorkspaceBackend` interface, IndexedDB backend (version 2: projects, runs, packages, packageBodies), memory backend. No SQLite. UI settings use `localStorage` |
+| Library packages | `src/library/olpkg.ts` | Offline subset (ADR-0017): `.olpkg` export/import with manifest, SHA-256 file checks and version range; persistent local install; remove keeps runs. No signatures, index or downloads |
 
 Boundaries that hold in the current code:
 

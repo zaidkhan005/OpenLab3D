@@ -1,7 +1,17 @@
 # Specification: Library Package and Index (v0.1 draft)
 
-Status: draft. Parent: [storage-and-library.md](../architecture/storage-and-library.md).
+Status: draft; offline subset implemented (ADR-0017). Parent: [storage-and-library.md](../architecture/storage-and-library.md).
 Requirements: FR-29..FR-33, OFF-03..OFF-05, NFR-04.
+
+**Implementation status (2026-12-23):** `src/library/olpkg.ts` implements the
+`.olpkg` archive for `experiment` packages with stored ZIP entries (reader
+accepts stored and DEFLATE), manifest fields of §1.1 (no `signature`),
+per-file SHA-256 and size checks, the no-missing/no-extra rule, and the
+version range check (`>=`, `>`, `<=`, `<`, `=`, `*`). Local install from file
+and removal per §4 (records kept) are implemented with IndexedDB storage.
+Not implemented: §1 `signature`, §2 library index, §3 `refreshIndex`,
+`planInstall`, downloads, pause/resume, `update`, `verifyInstalled`, and
+package types other than `experiment`.
 
 ## 1. Package file (`.olpkg`)
 

@@ -67,17 +67,18 @@ the method, machine and date in `docs/testing/test-report.md`.
 | --- | --- | --- | --- |
 | B-01 | Tauri 2 desktop shell around `dist/` (Rust core, commands, window, CSP) | Blocked | Needs Rust toolchain + target machines to build and test (ADR-0011) |
 | B-02 | Tracking provider (pinned MediaPipe Tasks Vision + WASM + model files, telemetry block, network test, camera flow, calibration) | Blocked | Needs webcam + target machines for verification; telemetry block must be proven by capture (ADR-0014, R-05) |
-| B-03 | CI workflow: `npm ci`, typecheck, unit tests, build on every push | Next | No CI yet; GitHub Actions file not added |
-| B-04 | In-repo browser smoke tests (Playwright dev dependency) for the four experiments | Next | The smoke scripts used on 2026-12-23 were kept outside the repo (in /tmp); move them into `tests/browser/` |
+| B-03 | CI workflow: `npm ci`, typecheck, unit tests, build on every push | Done (file added; first GitHub run pending) | `.github/workflows/ci.yml`; local exit codes match the steps |
+| B-04 | In-repo browser smoke tests (Playwright dev dependency) for the four experiments | Next | The smoke scripts used on 2026-12-23 were kept outside the repo (in /tmp); move them into `tests/browser/` and run in CI |
 | B-05 | SQLite workspace backend behind `WorkspaceBackend` | Blocked | Part of B-01 |
 | B-06 | Physics prototype and integration (Havok vs Rapier, deterministic step, grasp/carry, pouring inputs) | Blocked | Needs target hardware for measurement; partial prototype possible in browser |
 | B-07 | GLB apparatus assets through a build-time pipeline + manifests | Next | Replaces procedural meshes (ADR-0012, M1-06) |
-| B-08 | `.olpkg` ZIP package format with manifest, hashes, optional signature, persistent import | Next | Current import is JSON, session-only |
+| B-08 | `.olpkg` ZIP package format with manifest, hashes, persistent import | Done (offline subset, ADR-0017); signatures, index and downloads remain | Ed25519 signatures need a key and release process; downloads need OQ-10 |
 | B-09 | Python scientific sidecar tier (none needed by the four current experiments) | Next | Add when an experiment needs it (e.g. SciPy/NumPy statistics) |
 | B-10 | PDF report export | Next | HTML report and browser print exist |
 | B-11 | Performance benchmarks on MacBook Air M2 8 GB and Windows | Blocked | Needs the hardware; script and method exist in the benchmark plan |
 | B-12 | Usability tests seated and standing with alternative controls | Blocked | Needs participants |
-| B-13 | Gamepad support and accessibility settings (text size, contrast, reduced motion) | Next | Proposed requirements ACC-03, ACC-05 |
+| B-13 | Gamepad support and accessibility settings (text size, contrast, reduced motion) | Done in code and browser-checked with a synthetic gamepad and synthetic settings; physical gamepad, screen-reader audit and keyboard-only pass remain | ACC-03 (gamepad), ACC-05, ACC-07 |
+| B-21 | Package signing (Ed25519), library index and downloads, update flow | Blocked on OQ-10 and a release signing key | ADR-0017; integrity without publisher authentication today |
 
 ### P1 — important after P0
 
@@ -99,10 +100,14 @@ the method, machine and date in `docs/testing/test-report.md`.
 
 ## 4. Immediate task list (ordered)
 
-1. Add CI (B-03) and move the browser smoke checks into the repository (B-04).
-2. Add accessibility settings and gamepad mapping to the keyboard/mouse layer (B-13).
-3. Replace primitive apparatus with GLB assets from a build-time pipeline (B-07).
-4. Implement `.olpkg` packaging and persistent import (B-08).
+Done in the second implementation round (2026-12-23): CI file (B-03), `.olpkg`
+format and persistent import (B-08), gamepad mapping and accessibility settings
+(B-13), and OQ-01 content licence (ADR-0001 accepted).
+
+1. Move the browser smoke checks into the repository as Playwright tests and run them in CI (B-04).
+2. Replace primitive apparatus with GLB assets from a build-time pipeline (B-07).
+3. Add package signing only when a key and release process exist; add the library index and downloads after OQ-10 (B-21).
+4. Reduce bundle size by deep Babylon imports and code splitting (B-18).
 5. When Rust is available: Tauri shell + SQLite backend (B-01, B-05).
 6. When a webcam and target machines are available: tracking provider + benchmark (B-02, B-11) and usability tests (B-12).
 
@@ -114,5 +119,5 @@ the method, machine and date in `docs/testing/test-report.md`.
 | Webcam + GPU | Head/hand/body tracking provider, tracking benchmark | `TrackingRuntime` interface, `NullTrackingRuntime`, controllers and tests | M1-02 benchmark plan + network capture test |
 | MacBook Air M2 8 GB, Windows machine | Frame rate, memory, startup, thermal measurements | App builds and runs; measured container figures only | test report lists exact steps |
 | Human participants (seated and standing) | Usability (category 4) | All functions available with keyboard and mouse | procedure in each experiment; test-strategy §5 |
-| Owner | Content licence (OQ-01), approval of ADRs, signing accounts, hosting choice | Proposed defaults in ADRs | – |
+| Owner | Signing accounts, hosting choice (OQ-10), review of accepted ADRs (OQ-01 content licence was decided on 2026-12-23) | Accepted defaults in ADRs; `.olpkg` exports carry CC-BY-SA-4.0 | – |
 | Legal reviewer | GPL sidecar distribution terms if sidecars ship | Separate-process design, source-offer plan | `docs/licensing/licence-policy.md` |

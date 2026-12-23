@@ -5,6 +5,75 @@ remains open. No entry claims a result that was not observed.
 
 ---
 
+## 2026-12-23 — Implementation phase, round 2 (packages, settings, gamepad, CI)
+
+Trigger: owner instruction "continue you have full authority".
+
+### Done
+
+- **`.olpkg` package format (ADR-0017, backlog B-08):** `src/library/olpkg.ts`
+  writes a deterministic stored ZIP (`manifest.json` + `content/experiment.json`),
+  reads stored and DEFLATE entries, checks CRC32 per entry and SHA-256 + byte
+  size for every manifest file, rejects missing/extra files and invalid
+  manifests, and checks app-version compatibility ranges (`>=, >, <=, <, =, *`).
+  Export uses licence CC-BY-SA-4.0 and range `>=0.1.0 <0.3.0`.
+- **Persistent import (TD-27 resolved):** IndexedDB version 2 adds the
+  `packageBodies` store; imported packages are saved with their body and load
+  again after a reload. Import checks type, version range, integrity, manifest
+  vs content id/version and solver availability. Remove deletes the record and
+  body only; saved runs stay and are marked "package missing (records kept)".
+  Library tab: Export `.olpkg`, Import (`.olpkg`, `.zip`, `.json`), Remove for
+  imported packages, licence shown in installed records.
+- **Gamepad (B-13):** `src/interaction/gamepad.ts` maps the W3C standard layout
+  (left stick move, right stick look, RT analogue trigger, A select/grab/release
+  at the crosshair, B release/deselect, LB/RB operate) with dead zone and edge
+  detection. `LabScene` accepts external input and exposes the discrete actions;
+  the run loop polls `navigator.getGamepads()` when the setting is on.
+- **Display settings (B-13):** Controls tab adds text size (100/115/130 % via
+  CSS zoom on `.app`), high-contrast colours and reduced motion (CSS animations
+  and transitions off). Stored in `localStorage` under `openlab3d.settings`;
+  applied through `data-contrast`/`data-motion` on `<html>` and `--ui-scale`.
+- **CI (B-03):** `.github/workflows/ci.yml` runs `npm ci`, typecheck, tests and
+  build on push and pull request. Not yet executed on GitHub.
+- **Licence (OQ-01 closed):** under the owner's grant of full authority,
+  ADR-0001 is accepted: code MPL-2.0, experiments/content CC BY-SA 4.0, assets
+  CC BY 4.0. `.olpkg` manifests carry the content licence.
+- **Tests:** `tests/olpkg.test.ts` (18) and `tests/gamepad.test.ts` (16);
+  total 11 files, 136 tests.
+
+### Checks and observations
+
+- `npx tsc --noEmit` exit 0; `npx vitest run` 136/136; `npm run build` exit 0
+  (7,674.32 kB minified / 1,728.78 kB gzip on this container).
+- Headless Chromium 161 (software WebGL2, script outside the repo): settings
+  apply and persist after reload; `.olpkg` export downloads a 15,670-byte PK
+  archive; a tampered content file is rejected with a SHA-256 message; a valid
+  modified copy installs (licence shown), runs, survives a reload, appears in
+  the selector as "(imported)"; removing it keeps the saved run marked
+  "package missing (records kept)"; with a synthetic standard Gamepad object
+  the left stick moves the view, disabling the setting stops that, re-enabling
+  restores it; A/B/LB/RB raise no errors; no console or page errors.
+- Found while testing: an incomplete fake Gamepad object stopped Babylon.js's
+  own gamepad manager from starting the scene. With standard Gamepad fields
+  the scene starts. `GamepadController.pollNavigator()` now also catches all
+  Gamepad API errors and returns null.
+
+### Not done / open
+
+- CI first run on GitHub; in-repo browser tests (B-04).
+- Signatures, library index, downloads (B-21); physical gamepad, screen reader,
+  keyboard-only pass, window resize (B-04, B-12); target hardware (B-11).
+- Unchanged: no Tauri shell, no camera tracking provider, no physics engine;
+  all experiments stay `experimental`.
+
+### Next
+
+1. In-repo Playwright smoke tests and CI execution (B-04).
+2. GLB apparatus pipeline (B-07) or bundle-size reduction (B-18).
+3. Tauri shell + SQLite when Rust and target machines exist (B-01, B-05).
+
+---
+
 ## 2026-12-23 — Implementation phase (v0.1.0 web build)
 
 Trigger: owner handover authorising autonomous implementation.

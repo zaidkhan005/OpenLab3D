@@ -6,7 +6,8 @@ packages in `src/experiments/` (`shm.ts`, `ohmsLaw.ts`, `titration.ts`,
 application.
 
 - Package format: [docs/specifications/experiment-package.md](../docs/specifications/experiment-package.md)
-  (implemented subset: JSON import/export via the Library tab; `.olpkg` ZIP not yet implemented)
+  and [library-package.md](../docs/specifications/library-package.md). Implemented subset (ADR-0017):
+  `.olpkg` export/import with manifest and SHA-256 file checks, persistent local install, and JSON export/import.
 - Validation policy: [docs/scientific-validation/validation-policy.md](../docs/scientific-validation/validation-policy.md)
 - Current validation status: [docs/scientific-validation/validation-status.md](../docs/scientific-validation/validation-status.md)
   — all four experiments are `experimental`.

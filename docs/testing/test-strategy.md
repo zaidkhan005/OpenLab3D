@@ -81,13 +81,16 @@ and results.
 
 ## 7. Current status (2026-12-23)
 
-- Category 1: 102 Vitest tests in 9 files pass (`npx vitest run`); typecheck
-  and production build pass. Browser smoke checks were run with a temporary
-  Playwright script outside the repository (not yet an in-repo test suite).
+- Category 1: 136 Vitest tests in 11 files pass (`npx vitest run`); typecheck
+  and production build pass. Browser smoke checks were run with temporary
+  Playwright scripts outside the repository (not yet an in-repo test suite).
+  A CI workflow (`.github/workflows/ci.yml`) runs typecheck, tests and build on
+  push; its first GitHub run is pending.
 - Category 2: no target-hardware performance measurement yet.
 - Category 3: 14 numerical reference cases pass for the four Tier 0 solvers;
   all experiments stay `experimental` (ADR-0016).
 - Category 4: not performed.
-- CI gates in §6 are not set up yet.
+- CI gates in §6 exist as a workflow file; in-repo browser tests are still
+  open (backlog B-04).
 
 Details and limitations: [test-report.md](test-report.md).

@@ -88,3 +88,47 @@ Not performed. No participant used the application. Backlog B-12.
 3. Re-run the flows in §3 on those machines.
 4. If a tracking provider is added: network capture to prove zero external
    requests, tracking accuracy/latency, and seated/standing usability.
+
+## 8. Addendum — second implementation round (2026-12-23)
+
+Same machine, browser and limits as §1.
+
+### Unit tests and build
+
+| Command | Result |
+| --- | --- |
+| `npx tsc --noEmit` | exit 0 |
+| `npx vitest run` | **11 test files, 136 tests, all passed** (new: `tests/olpkg.test.ts` 18 tests, `tests/gamepad.test.ts` 16 tests) |
+| `npm run build` | exit 0; main bundle 7,674.32 kB minified (1,728.78 kB gzip). No new runtime dependencies |
+
+### Browser checks (headless Chromium 161, software WebGL2)
+
+| Flow | Observation |
+| --- | --- |
+| Display settings: text size Extra large, high contrast, reduce motion | Computed `.app` zoom = 1.3; `html` has `data-contrast="high"` and `data-motion="reduced"`. Screenshot shows black background, brighter borders and larger text; panel and 3D view stay usable |
+| Settings after reload | Zoom 1.3, high contrast and reduced motion still applied; text-size select shows "Extra large" (stored in `localStorage`) |
+| Export `.olpkg` (SHM) | Download `simple-harmonic-motion-0.1.0.olpkg`, 15,670 bytes, starts with `PK`; message "Exported … as .olpkg (15670 bytes, SHA-256 file records inside, unsigned)." |
+| Import tampered `.olpkg` (content changed, same length, manifest unchanged) | "Import failed: Integrity check failed for content/experiment.json: SHA-256 does not match the manifest." Nothing installed |
+| Import valid `.olpkg` copy (new id, version 1.1.0) | "Installed Simple Harmonic Motion (imported copy) 1.1.0 (licence CC-BY-SA-4.0). Integrity verified. The package stays installed after a reload." Selector switches to the copy; Start → running; Save run works |
+| Reload after import | Selector lists "Simple Harmonic Motion (imported copy) (imported)"; the copy runs; Data tab shows "Saved runs on this device (1)" with the copy's name |
+| Remove imported package | "Package removed. Saved runs that used it were kept; reinstall the package to reopen them." Copy leaves the selector; the saved run stays and is marked "package missing (records kept)" |
+| Gamepad with a synthetic standard Gamepad object (not a physical pad) | Controls shows "Connected: Fake Standard Pad (TEST)."; holding the left stick up changed the 3D view; unchecking "Gamepad input" and holding the stick did not change the view; re-enabling it did again. A/B/LB/RB presses raised no errors |
+| Console and page errors | None in any run |
+
+Gamepad limits: the browser run checked movement, the enable toggle and that
+discrete buttons do not error. A → select → grab, RT analogue walking and
+LB/RB operating a knob were not asserted in the browser; their edge logic is
+unit-tested with synthetic states only. No physical controller was used.
+
+Test-harness note: a first synthetic pad without the standard fields
+(`timestamp`, `buttons[].touched`, `vibrationActuator`, `hapticActuators`)
+stopped the 3D scene from starting, because Babylon.js's own gamepad manager
+reads those fields. The application's mapping code reads only `axes` and
+`buttons[].value/pressed`. With a complete Gamepad-shaped object the scene
+started normally.
+
+### Not done in this round
+
+- The CI workflow has not run on GitHub yet (local steps pass).
+- No physical gamepad, screen reader, keyboard-only pass or window-resize pass.
+- No target-hardware runs or performance measurements.
