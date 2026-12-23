@@ -24,6 +24,15 @@ import {
 import { buildReportHtml, measurementsToCSV, resultsToCSV } from './analysis/export';
 import { createTrackingRuntime, type TrackingRuntime } from './interaction/tracking';
 import type { InteractionState, LocomotionProfile } from './interaction/controls';
+import { GamepadController } from './interaction/gamepad';
+import {
+  DEFAULT_APP_VERSION_RANGE,
+  DEFAULT_CONTENT_LICENCE,
+  createOlpkg,
+  experimentJsonFromOlpkg,
+  readOlpkg,
+  satisfiesVersionRange,
+} from './library/olpkg';
 import { LabScene, type SceneCallbacks } from './scene/LabScene';
 import { renderMarkdown } from './ui/markdown';
 import { experimentGraphSvg, shmTraceSvg } from './ui/graphs';
@@ -59,8 +68,7 @@ function fmtResult(r: AnalysisResult): string {
   return Number.isFinite(r.value) ? Number(r.value.toPrecision(5)).toString() : 'not defined';
 }
 
-function download(filename: string, text: string, mime: string): void {
-  const blob = new Blob([text], { type: mime });
+function downloadBlob(filename: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -69,6 +77,39 @@ function download(filename: string, text: string, mime: string): void {
   a.click();
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function download(filename: string, text: string, mime: string): void {
+  downloadBlob(filename, new Blob([text], { type: mime }));
+}
+
+type TextSize = 'normal' | 'large' | 'xlarge';
+
+interface AppSettings {
+  textSize: TextSize;
+  highContrast: boolean;
+  reducedMotion: boolean;
+  gamepad: boolean;
+}
+
+const SETTINGS_KEY = 'openlab3d.settings';
+const TEXT_SCALES: Record<TextSize, number> = { normal: 1, large: 1.15, xlarge: 1.3 };
+const DEFAULT_SETTINGS: AppSettings = { textSize: 'normal', highContrast: false, reducedMotion: false, gamepad: true };
+
+function loadSettings(): AppSettings {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return DEFAULT_SETTINGS;
+    const p = JSON.parse(raw) as Partial<AppSettings>;
+    return {
+      textSize: p.textSize === 'large' || p.textSize === 'xlarge' || p.textSize === 'normal' ? p.textSize : 'normal',
+      highContrast: p.highContrast === true,
+      reducedMotion: p.reducedMotion === true,
+      gamepad: p.gamepad !== false,
+    };
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
 }
 
 const ACTION_LABEL: Record<string, string> = {
@@ -105,6 +146,13 @@ export default function App() {
   const [pendingPeriods, setPendingPeriods] = useState(0);
   const [libraryMessage, setLibraryMessage] = useState<string | null>(null);
   const [, setImportBusy] = useState(false);
+  const [settings, setSettings] = useState<AppSettings>(loadSettings);
+  const [gamepadName, setGamepadName] = useState<string | null>(null);
+  const settingsRef = useRef<AppSettings>(settings);
+  settingsRef.current = settings;
+  const gamepadRef = useRef<GamepadController | null>(null);
+  if (!gamepadRef.current) gamepadRef.current = new GamepadController();
+  const updateSetting = (patch: Partial<AppSettings>) => setSettings((s) => ({ ...s, ...patch }));
 
   const pkg: ExperimentPackage =
     getExperiment(pkgId) ?? imported.find((p) => p.manifest.id === pkgId) ?? BUILT_IN_EXPERIMENTS[0];
@@ -161,7 +209,12 @@ export default function App() {
           }
         }
         if (cancelled) return;
-        setInstalled(await store.listInstalled());
+        const installedNow = await store.listInstalled();
+        const installedIds = new Set(installedNow.map((i) => i.id));
+        const bodies = await store.listPackageBodies();
+        if (cancelled) return;
+        setInstalled(installedNow);
+        setImported(bodies.filter((b) => installedIds.has(b.manifest.id) && !BUILT_IN_EXPERIMENTS.some((p) => p.manifest.id === b.manifest.id)));
         setSavedRuns(await store.listRuns());
       } catch (e) {
         showToast(`Workspace storage unavailable: ${(e as Error).message}. Runs can be used but may not persist.`, 'error');
@@ -235,6 +288,41 @@ export default function App() {
   maxSpeedRef.current = maxSpeed;
   const deadZoneRef = useRef(deadZone);
   deadZoneRef.current = deadZone;
+
+  // ------------------------------------------------------------- settings effects
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--ui-scale', String(TEXT_SCALES[settings.textSize]));
+    root.dataset.contrast = settings.highContrast ? 'high' : 'normal';
+    root.dataset.motion = settings.reducedMotion ? 'reduced' : 'full';
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch {
+      // Settings storage may be disabled; settings then last for this session only.
+    }
+  }, [settings]);
+
+  useEffect(() => {
+    if (!settings.gamepad) {
+      gamepadRef.current?.reset();
+      sceneRef.current?.setExternalInput(null);
+      setGamepadName(null);
+      return;
+    }
+    const update = () => {
+      const pad = GamepadController.pollNavigator();
+      setGamepadName(pad ? (pad.id || 'connected') : null);
+    };
+    update();
+    const timer = window.setInterval(update, 1000);
+    window.addEventListener('gamepadconnected', update);
+    window.addEventListener('gamepaddisconnected', update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('gamepadconnected', update);
+      window.removeEventListener('gamepaddisconnected', update);
+    };
+  }, [settings.gamepad]);
 
   useEffect(() => {
     sceneRef.current?.setProfile(profile);
@@ -411,6 +499,23 @@ export default function App() {
           if (traceRef.current.length > 360) traceRef.current.shift();
         }
       }
+      // gamepad input (optional; the mapping itself lives in src/interaction/gamepad.ts)
+      if (settingsRef.current.gamepad) {
+        const gpFrame = gamepadRef.current!.poll(GamepadController.pollNavigator());
+        const gi = gpFrame.input;
+        scene.setExternalInput({
+          moveForward: gi.moveForward,
+          moveRight: gi.moveRight,
+          lookYaw: gi.lookYaw,
+          lookPitch: gi.lookPitch,
+          trigger: gi.trigger > 0 ? gi.trigger : null,
+        });
+        if (gpFrame.selectPressed) scene.gamepadAction();
+        if (gpFrame.deselectPressed) scene.gamepadDeselect();
+        if (gpFrame.operatePressed !== 0) scene.gamepadOperate(gpFrame.operatePressed);
+      } else {
+        scene.setExternalInput(null);
+      }
       scene.applyOutputs(run.getOutputs(), run.getParams());
       scene.renderFrame(dt);
       if (now - lastUi > 100) {
@@ -526,24 +631,73 @@ export default function App() {
     setImportBusy(true);
     setLibraryMessage(null);
     try {
-      const text = await file.text();
-      const pkg2 = parseExperimentPackage(text);
+      const store = storeRef.current!;
+      let pkg2: ExperimentPackage;
+      let licence: string | undefined;
+      let note = '';
+      if (/\.json$/i.test(file.name)) {
+        pkg2 = parseExperimentPackage(await file.text());
+        note = ' This is a plain JSON file: it has no manifest or integrity record. Prefer an .olpkg file.';
+      } else {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const contents = await readOlpkg(bytes);
+        if (contents.manifest.type !== 'experiment') {
+          throw new Error(`Package type "${contents.manifest.type}" is not supported by this build. Only experiment packages can be installed.`);
+        }
+        if (!satisfiesVersionRange(APP_VERSION, contents.manifest.compatibility.appVersionRange)) {
+          throw new Error(`This package requires app version ${contents.manifest.compatibility.appVersionRange}; this build is ${APP_VERSION}.`);
+        }
+        pkg2 = parseExperimentPackage(experimentJsonFromOlpkg(contents));
+        if (pkg2.manifest.id !== contents.manifest.id || pkg2.manifest.version !== contents.manifest.version) {
+          throw new Error('The package content does not match its manifest (id or version differs).');
+        }
+        licence = contents.manifest.licence;
+      }
       setImported((prev) => [...prev.filter((p) => p.manifest.id !== pkg2.manifest.id), pkg2]);
-      await storeRef.current!.installPackage({
+      await store.savePackageBody(pkg2);
+      await store.installPackage({
         id: pkg2.manifest.id,
         version: pkg2.manifest.version,
         type: 'experiment',
         name: pkg2.definition.name.en,
         installedAt: new Date().toISOString(),
         source: 'imported',
+        ...(licence ? { licence } : {}),
       });
-      setInstalled(await storeRef.current!.listInstalled());
-      setLibraryMessage(`Imported and installed ${pkg2.definition.name.en} ${pkg2.manifest.version}. Imported packages are kept for this session only in this build.`);
+      setInstalled(await store.listInstalled());
+      setLibraryMessage(
+        `Installed ${pkg2.definition.name.en} ${pkg2.manifest.version}${licence ? ` (licence ${licence})` : ''}. ` +
+          `Integrity verified. The package stays installed after a reload.${note}`,
+      );
       setPkgId(pkg2.manifest.id);
     } catch (e) {
       setLibraryMessage(`Import failed: ${(e as Error).message}`);
     } finally {
       setImportBusy(false);
+    }
+  };
+
+  const exportOlpkg = async (p: ExperimentPackage) => {
+    try {
+      const bytes = await createOlpkg(p, { licence: DEFAULT_CONTENT_LICENCE, appVersionRange: DEFAULT_APP_VERSION_RANGE });
+      const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/octet-stream' });
+      downloadBlob(`${p.manifest.id.split('.').pop()}-${p.manifest.version}.olpkg`, blob);
+      setLibraryMessage(`Exported ${p.manifest.id} ${p.manifest.version} as .olpkg (${bytes.length} bytes, SHA-256 file records inside, unsigned).`);
+    } catch (e) {
+      setLibraryMessage(`Export failed: ${(e as Error).message}`);
+    }
+  };
+
+  const removeImported = async (id: string) => {
+    try {
+      const store = storeRef.current!;
+      await store.uninstallPackage(id);
+      setImported((prev) => prev.filter((p) => p.manifest.id !== id));
+      setInstalled(await store.listInstalled());
+      if (pkgRef.current.manifest.id === id) setPkgId(BUILT_IN_EXPERIMENTS[0].manifest.id);
+      setLibraryMessage('Package removed. Saved runs that used it were kept; reinstall the package to reopen them.');
+    } catch (e) {
+      setLibraryMessage(`Remove failed: ${(e as Error).message}`);
     }
   };
 
@@ -1031,13 +1185,34 @@ export default function App() {
                       </div>
                     </div>
                     <button onClick={() => setPkgId(p.manifest.id)}>Use</button>
-                    <button onClick={() => download(`${p.manifest.id.split('.').pop()}.openlab.json`, packageToJson(p), 'application/json')}>Export</button>
+                    <button onClick={() => void exportOlpkg(p)}>Export .olpkg</button>
+                    <button onClick={() => download(`${p.manifest.id.split('.').pop()}.openlab.json`, packageToJson(p), 'application/json')}>Export JSON</button>
                   </div>
                 ))}
-                <h2 className="section">Import a package (JSON)</h2>
+                {imported.length > 0 && (
+                  <>
+                    <h2 className="section">Imported packages ({imported.length})</h2>
+                    {imported.map((p) => (
+                      <div className="list-row" key={p.manifest.id}>
+                        <div className="grow">
+                          <div>
+                            <b>{p.definition.name.en}</b> v{p.manifest.version}
+                          </div>
+                          <div className="sub">
+                            {p.manifest.id} · {p.definition.validationStatus} · {p.manifest.instruments.length} instruments
+                          </div>
+                        </div>
+                        <button onClick={() => setPkgId(p.manifest.id)}>Use</button>
+                        <button onClick={() => void exportOlpkg(p)}>Export .olpkg</button>
+                        <button className="danger" onClick={() => void removeImported(p.manifest.id)}>Remove</button>
+                      </div>
+                    ))}
+                  </>
+                )}
+                <h2 className="section">Import a package (.olpkg or JSON)</h2>
                 <input
                   type="file"
-                  accept=".json,application/json"
+                  accept=".olpkg,.zip,.json,application/octet-stream,application/json"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
                     if (f) void handleImport(f);
@@ -1046,7 +1221,7 @@ export default function App() {
                 />
                 {libraryMessage && <div className="callout">{libraryMessage}</div>}
                 <div className="note">
-                  Import validates the manifest and checks that the required Tier 0 solver exists in this build. A package whose solver is not built in (for example a Python or native sidecar) is rejected with a clear message. Imported packages are kept for this session only; the full .olpkg/ZIP format and persistent import are not implemented yet.
+                  An .olpkg file is a ZIP archive with a manifest and content files. Import checks every file SHA-256 against the manifest, rejects missing or extra files, checks the app version range, validates the package and checks that the required Tier 0 solver exists in this build. It then installs the package on this device so it survives a reload. Exported .olpkg files use the content licence CC BY-SA 4.0 (code content is MPL-2.0). Files are <b>not signed</b> yet: integrity is checked, the publisher is not. Downloads from a library server are not implemented.
                 </div>
                 <h2 className="section">Installed package records ({installed.length})</h2>
                 {installed.map((i) => (
@@ -1054,17 +1229,57 @@ export default function App() {
                     <div className="grow">
                       <div>{i.name}</div>
                       <div className="sub">
-                        {i.id} v{i.version} · {i.source} · installed {new Date(i.installedAt).toLocaleString()}
+                        {i.id} v{i.version} · {i.source} · {i.licence ? `licence ${i.licence} · ` : ''}installed {new Date(i.installedAt).toLocaleString()}
                       </div>
                     </div>
+                    {i.source === 'imported' && (
+                      <button className="danger" onClick={() => void removeImported(i.id)}>
+                        Remove
+                      </button>
+                    )}
                   </div>
                 ))}
-                <div className="note">Removing a package record never deletes saved runs. (Not yet exposed as a button for built-in packages, which the app always carries.)</div>
+                <div className="note">Removing a package deletes its record and installed files only. Saved runs that used it are kept and stay readable if the package is installed again. Built-in packages are always carried by the app and cannot be removed.</div>
               </>
             )}
 
             {tab === 'tracking' && (
               <>
+                <h2 className="section">Display and input settings</h2>
+                <div className="field">
+                  <label htmlFor="set_text">Text size</label>
+                  <select id="set_text" value={settings.textSize} onChange={(e) => updateSetting({ textSize: e.target.value as TextSize })}>
+                    <option value="normal">Normal (100%)</option>
+                    <option value="large">Large (115%)</option>
+                    <option value="xlarge">Extra large (130%)</option>
+                  </select>
+                  <div className="hint">Scales the whole interface, including the side panel and buttons. The 3D view stays the same size.</div>
+                </div>
+                <div className="field">
+                  <label>
+                    <input type="checkbox" checked={settings.highContrast} onChange={(e) => updateSetting({ highContrast: e.target.checked })} /> High contrast colours
+                  </label>
+                  <div className="hint">Uses a black background, brighter text and stronger borders.</div>
+                </div>
+                <div className="field">
+                  <label>
+                    <input type="checkbox" checked={settings.reducedMotion} onChange={(e) => updateSetting({ reducedMotion: e.target.checked })} /> Reduce motion
+                  </label>
+                  <div className="hint">Turns off interface animations and transitions. Apparatus motion driven by the solver is not a CSS effect and still shows the simulated state.</div>
+                </div>
+                <div className="field">
+                  <label>
+                    <input type="checkbox" checked={settings.gamepad} onChange={(e) => updateSetting({ gamepad: e.target.checked })} /> Gamepad input (standard mapping)
+                  </label>
+                  <div className="hint">
+                    Left stick moves, right stick looks, RT is the analogue walk trigger, A selects at the crosshair and grabs or releases, B releases and deselects, LB/RB operate the selected knob or stopcock.{
+                      settings.gamepad ? (gamepadName ? ` Connected: ${gamepadName}.` : ' No gamepad detected.') : ' Gamepad input is off.'
+                    }{' '}
+                    The mapping is unit-tested with synthetic input; no physical gamepad was available for a hardware test.
+                  </div>
+                </div>
+                <div className="note">Settings are saved in this browser only (local storage) and apply on the next visit on the same device and address.</div>
+
                 <h2 className="section">Tracking status</h2>
                 <div className="callout warn">
                   <b>{tracking.name}</b>: {trackingStatus.state}
@@ -1112,7 +1327,7 @@ export default function App() {
                     <tr><th>Esc</th><td>Release grab and deselect</td></tr>
                   </tbody>
                 </table>
-                <div className="note">Gamepad support is not implemented. Tracking requirements FR-10 to FR-18 are implemented at the interface/controller level only; see the development log and risk register for the open verification items.</div>
+                <div className="note">Gamepad input is an optional alternative with the standard mapping described under Display and input settings. Tracking requirements FR-10 to FR-18 are implemented at the interface/controller level only; see the development log and risk register for the open verification items.</div>
               </>
             )}
           </div>

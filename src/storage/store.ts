@@ -1,15 +1,36 @@
 import type { MeasurementRecord } from '../core/measurement';
 import type { RunSnapshot } from '../core/orchestrator';
+import type { ExperimentPackage } from '../experiments/types';
 
 /**
- * Local workspace storage (ADR-0009).
- * Projects, runs and installed-package records live only on this device.
- * Removing an installed package deletes the package record and never deletes
- * run records: records keep the experiment id/version and become "missing
- * package" when no matching installed package exists.
+ * Local workspace storage (ADR-0009, ADR-0013).
+ * Projects, runs, installed-package records and imported package bodies live
+ * only on this device. Removing an installed package deletes the package
+ * record and its stored body, and never deletes run records: records keep the
+ * experiment id/version and become "missing package" when no matching
+ * installed package exists.
  */
 
-export type StoreName = 'projects' | 'runs' | 'packages';
+export type StoreName = 'projects' | 'runs' | 'packages' | 'packageBodies';
+
+export const STORE_NAMES: readonly StoreName[] = ['projects', 'runs', 'packages', 'packageBodies'];
+
+export interface InstalledPackage {
+  id: string;
+  version: string;
+  type: 'experiment' | 'asset' | 'apparatus' | 'instrument' | 'model' | 'solver' | 'dataset' | 'theory' | 'assessment' | 'template';
+  name: string;
+  installedAt: string;
+  source: 'built-in' | 'imported';
+  /** Licence identifier recorded when the package was imported (SPDX). */
+  licence?: string;
+}
+
+/** Stored body of an imported package, so imported experiments survive a reload. */
+export interface StoredPackageBody {
+  id: string;
+  package: ExperimentPackage;
+}
 
 export interface Project {
   id: string;
@@ -45,15 +66,6 @@ export interface RunRecord {
   notes: string;
 }
 
-export interface InstalledPackage {
-  id: string;
-  version: string;
-  type: 'experiment' | 'asset' | 'instrument' | 'dataset' | 'template';
-  name: string;
-  installedAt: string;
-  source: 'built-in' | 'imported';
-}
-
 export interface WorkspaceBackend {
   getAll<T>(store: StoreName): Promise<T[]>;
   put<T>(store: StoreName, value: T): Promise<void>;
@@ -66,6 +78,7 @@ export class MemoryBackend implements WorkspaceBackend {
     projects: new Map(),
     runs: new Map(),
     packages: new Map(),
+    packageBodies: new Map(),
   };
 
   async getAll<T>(store: StoreName): Promise<T[]> {
@@ -90,10 +103,11 @@ export class IndexedDbBackend implements WorkspaceBackend {
   private async open(): Promise<IDBDatabase> {
     if (this.db) return this.db;
     this.db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const req = indexedDB.open('openlab3d', 1);
+      // Version 2 adds the packageBodies store; existing stores are kept.
+      const req = indexedDB.open('openlab3d', 2);
       req.onupgradeneeded = () => {
         const db = req.result;
-        for (const name of ['projects', 'runs', 'packages']) {
+        for (const name of STORE_NAMES) {
           if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: 'id' });
         }
       };
@@ -169,9 +183,23 @@ export class WorkspaceStore {
     await this.backend.put('packages', pkg);
   }
 
-  /** Removes the package record only. Run records stay untouched and readable. */
+  /** Removes the package record and a stored imported body. Run records stay untouched and readable. */
   async uninstallPackage(id: string): Promise<void> {
     await this.backend.delete('packages', id);
+    await this.backend.delete('packageBodies', id);
+  }
+
+  /** Stores the body of an imported package so it can be loaded after a reload. */
+  async savePackageBody(pkg: ExperimentPackage): Promise<void> {
+    const id = pkg.manifest.id;
+    if (!id) throw new Error('Package must have an id');
+    const body: StoredPackageBody = { id, package: pkg };
+    await this.backend.put('packageBodies', body);
+  }
+
+  async listPackageBodies(): Promise<ExperimentPackage[]> {
+    const all = await this.backend.getAll<StoredPackageBody>('packageBodies');
+    return all.map((b) => b.package).filter((p) => !!p && !!p.manifest && typeof p.manifest.id === 'string');
   }
 }
 

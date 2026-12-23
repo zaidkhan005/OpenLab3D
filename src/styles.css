@@ -577,3 +577,46 @@ details .answer {
     flex: none;
   }
 }
+
+/* Interface scale: set by Controls > Display and input settings (--ui-scale: 1 / 1.15 / 1.3) */
+.app {
+  zoom: var(--ui-scale, 1);
+  width: calc(100vw / var(--ui-scale, 1));
+  height: calc(100vh / var(--ui-scale, 1));
+}
+
+/* High contrast colours */
+html[data-contrast='high'] {
+  --bg: #000000;
+  --panel: #0a0a0a;
+  --panel-2: #141414;
+  --line: #9fb0c0;
+  --text: #ffffff;
+  --muted: #dbe4ec;
+  --accent: #8fdcff;
+  --accent-2: #9cf0bd;
+  --warn: #ffe08a;
+  --danger: #ffb0b0;
+  --btn: #1c2c3a;
+  --btn-hover: #2e4a62;
+}
+
+html[data-contrast='high'] header.topbar {
+  background: #000000;
+}
+
+html[data-contrast='high'] .hud-box,
+html[data-contrast='high'] .toast,
+html[data-contrast='high'] .chip {
+  border-color: #9fb0c0;
+}
+
+/* Reduced motion: stop CSS animations and transitions only.
+   Apparatus motion from the solver shows the simulated state and stays. */
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

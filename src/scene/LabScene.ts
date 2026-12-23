@@ -35,6 +35,16 @@ export interface SceneCallbacks {
   onGrabChange(grabbed: boolean): void;
 }
 
+/** Continuous input from a gamepad (see src/interaction/gamepad.ts). */
+export interface ExternalInput {
+  moveForward: number;
+  moveRight: number;
+  lookYaw: number;
+  lookPitch: number;
+  /** Analogue locomotion trigger 0..1, or null when the gamepad is not driving it. */
+  trigger: number | null;
+}
+
 interface Target {
   meshes: Mesh[];
   kind: 'grab' | 'operate';
@@ -72,6 +82,7 @@ export class LabScene {
   private downX = 0;
   private downY = 0;
   private grabbed: { id: string; kind: 'amplitude' | 'lens' } | null = null;
+  private external: ExternalInput | null = null;
 
   // apparatus handles
   private mass: Mesh | null = null;
@@ -692,6 +703,51 @@ export class LabScene {
     this.locomotion.setConfig({ deadZone });
   }
 
+  /**
+   * Continuous gamepad input, applied on the next renderFrame. Pass null to
+   * release it (keyboard and mouse stay active at the same time).
+   */
+  setExternalInput(input: ExternalInput | null): void {
+    this.external = input;
+  }
+
+  /**
+   * Gamepad A button: release the held object; else grab the selected object;
+   * else select the apparatus under the crosshair (and grab it if it is a
+   * grab target). Selection is always explicit, never from looking alone.
+   */
+  gamepadAction(): void {
+    if (this.grabbed) {
+      this.endGrab();
+      return;
+    }
+    const id = this.interaction.selectedId;
+    const target = id ? this.targets.get(id) : undefined;
+    if (target && target.kind === 'grab') {
+      this.toggleGrab();
+      return;
+    }
+    const rect = this.canvas.getBoundingClientRect();
+    this.handleClick(rect.width / 2, rect.height / 2);
+    const sel = this.interaction.selectedId;
+    const selTarget = sel ? this.targets.get(sel) : undefined;
+    if (selTarget && selTarget.kind === 'grab') this.toggleGrab();
+  }
+
+  /** Gamepad B button: release and deselect. */
+  gamepadDeselect(): void {
+    this.clearSelection();
+  }
+
+  /** Gamepad shoulder buttons: operate the selected knob or stopcock (-1 / +1). */
+  gamepadOperate(dir: number): void {
+    if (!this.selectedId || this.grabbed) return;
+    const target = this.targets.get(this.selectedId);
+    if (!target || target.kind !== 'operate' || !target.control) return;
+    const step = target.control === 'stopcock' ? 0.1 : target.control === 'emf' ? 0.5 : 0.1;
+    this.callbacks.onOperate(target.control, dir * step);
+  }
+
   /** Advance camera and locomotion for a real-time delta (seconds). */
   renderFrame(dtSec: number): void {
     const dt = Math.min(Math.max(dtSec, 0), 0.1);
@@ -702,6 +758,11 @@ export class LabScene {
     if (k.has('arrowright')) this.yaw += turnSpeed * dt;
     if (k.has('arrowup')) this.pitch = Math.min(1.1, this.pitch - turnSpeed * 0.7 * dt);
     if (k.has('arrowdown')) this.pitch = Math.max(-1.1, this.pitch + turnSpeed * 0.7 * dt);
+    const ext = this.external;
+    if (ext) {
+      if (ext.lookYaw !== 0) this.yaw += ext.lookYaw * 2.2 * dt;
+      if (ext.lookPitch !== 0) this.pitch = Math.max(-1.1, Math.min(1.1, this.pitch + ext.lookPitch * 1.6 * dt));
+    }
 
     const forward = new Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
     const right = new Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
@@ -711,9 +772,15 @@ export class LabScene {
     if (k.has('s')) move = move.add(forward.scale(-wasdSpeed));
     if (k.has('d')) move = move.add(right.scale(wasdSpeed));
     if (k.has('a')) move = move.add(right.scale(-wasdSpeed));
+    if (ext) {
+      const mf = Math.max(-1, Math.min(1, ext.moveForward)) * 1.6;
+      const mr = Math.max(-1, Math.min(1, ext.moveRight)) * 1.6;
+      if (mf !== 0) move = move.add(forward.scale(mf));
+      if (mr !== 0) move = move.add(right.scale(mr));
+    }
 
-    // analogue trigger locomotion (Space is the keyboard stand-in for the finger trigger)
-    const trigger = k.has(' ') && !this.grabbed ? 1 : 0;
+    // analogue trigger locomotion (Space is the keyboard stand-in; RT on a gamepad)
+    const trigger = ext && ext.trigger !== null ? Math.max(0, Math.min(1, ext.trigger)) : k.has(' ') && !this.grabbed ? 1 : 0;
     const loco = this.locomotion.update(dt, {
       trigger,
       headYaw: this.yaw,

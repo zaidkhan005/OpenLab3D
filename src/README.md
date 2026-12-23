@@ -11,7 +11,8 @@ Application source for OpenLab 3D v0.1.0 (web build).
 | `experiments/` | Experiment package types, validation, registry and the four built-in packages |
 | `analysis/` | Statistics, experiment analyses, CSV/JSON/HTML export, SVG graphs |
 | `storage/` | Workspace store with IndexedDB and memory backends |
-| `interaction/` | Interaction state machine, locomotion profiles, spring-damper grasp, tracking interface and null runtime |
+| `interaction/` | Interaction state machine, locomotion profiles, spring-damper grasp, tracking interface and null runtime, standard gamepad mapping |
+| `library/` | `.olpkg` package format: deterministic ZIP writer/reader, SHA-256 checks, manifest validation, version range |
 | `scene/` | Babylon.js lab room and procedural apparatus scenes |
 | `ui/` | Markdown renderer, graph helpers |
 

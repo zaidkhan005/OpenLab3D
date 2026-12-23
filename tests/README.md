@@ -12,6 +12,8 @@ Vitest test suite (run with `npm test`, or `npx vitest run` for one pass).
 | `storage.test.ts` | Workspace store, exports, report HTML, graph SVG |
 | `experiments.test.ts` | Package validation, round trip, analyses |
 | `markdown.test.ts` | Markdown rendering and escaping |
+| `olpkg.test.ts` | ZIP container, CRC32/SHA-256, `.olpkg` manifest and integrity checks, version ranges, package bodies and uninstall |
+| `gamepad.test.ts` | Standard gamepad mapping, dead zone, button edges, navigator polling |
 | `validation.test.ts` | Scientific reference cases (14) for the four experiments |
 
 Results and gaps: [docs/testing/test-report.md](../docs/testing/test-report.md),
