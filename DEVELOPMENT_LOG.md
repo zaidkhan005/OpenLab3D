@@ -31,6 +31,12 @@ production build (`vite build` then `vite preview`) instead of the dev server.
 - Note: a first config draft also changed the CI list reporter options
   (`printSteps`); this was reverted to keep the reporter unchanged.
 
+- **GitHub Actions:** both runs for commit `6c92ea4` finished with conclusion
+  **success**: push run 51426362364 (20:05:25 to 20:07:00 UTC, about 95 s) and
+  pull-request run 51426372374 (20:05:29 to 20:07:07 UTC, about 98 s). The
+  browser step therefore built the production bundle and passed against
+  `vite preview` on a GitHub runner.
+
 ### Not done / open
 
 - Chromium-only at 1440×900 with a synthetic gamepad, as before.
@@ -39,8 +45,7 @@ production build (`vite build` then `vite preview`) instead of the dev server.
 
 ### Next
 
-1. Check the push CI run for this commit on GitHub.
-2. GLB apparatus pipeline (B-07) or bundle-size reduction (B-18).
+1. GLB apparatus pipeline (B-07) or bundle-size reduction (B-18).
 
 ---
 

@@ -176,6 +176,10 @@ Each test also asserts that no console error and no page error occurred.
   this report was written. The CI workflow was not changed for the switch to
   the production build; its browser step now builds the bundle again inside
   Playwright and tests `dist/`.
+- **Production-build CI result:** both runs for commit `6c92ea4` finished with
+  conclusion **success**: push run 51426362364 (20:05:25 to 20:07:00 UTC,
+  about 95 s) and pull-request run 51426372374 (20:05:29 to 20:07:07 UTC,
+  about 98 s). These runs used the production build through `vite preview`.
 
 ### What these tests do not show
 
