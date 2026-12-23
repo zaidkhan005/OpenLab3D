@@ -161,9 +161,14 @@ Each test also asserts that no console error and no page error occurred.
   through `LD_LIBRARY_PATH` and `FONTCONFIG_FILE` and are **not** part of the
   repository. On a normal desktop or a GitHub runner these are present or are
   installed by `npx playwright install --with-deps chromium`.
-- The CI workflow now installs Chromium and runs `npm run test:e2e` after the
-  build, and uploads the report on failure. **The workflow has not run on
-  GitHub yet** (local steps pass).
+- The CI workflow installs Chromium and runs `npm run test:e2e` after the
+  build, and uploads the report on failure.
+- **GitHub Actions result:** the `push` workflow for commit `a674079` completed
+  with conclusion **success** (run 51424334364, 19:55:05 to 19:56:36 UTC on
+  2026-12-23). It ran, in order: `npm ci`, typecheck, `npm test`, build,
+  Chromium install with system dependencies, and the 8 browser tests. The
+  separate `pull_request` run for the same commit was still in progress when
+  this report was written.
 
 ### What these tests do not show
 

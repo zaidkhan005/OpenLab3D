@@ -85,13 +85,14 @@ and results.
   and production build pass. 8 Playwright browser tests in `tests/browser/`
   pass locally (`npm run test:e2e`, 2.0 min, Chromium with software WebGL2).
   A CI workflow (`.github/workflows/ci.yml`) runs typecheck, unit tests, build
-  and the browser tests on push; its first GitHub run is pending.
+  and the browser tests on push and pull request; the push run on commit
+  `a674079` succeeded on GitHub (run 51424334364).
 - Category 2: no target-hardware performance measurement yet.
 - Category 3: 14 numerical reference cases pass for the four Tier 0 solvers;
   all experiments stay `experimental` (ADR-0016).
 - Category 4: not performed.
-- CI gates in §6 exist as a workflow file and include the browser tests; the
-  workflow has not run on GitHub yet. Browser coverage is Chromium-only at
-  1440×900 with synthetic gamepad input.
+- CI gates in §6 exist as a workflow file and include the browser tests (push
+  run green on GitHub). Browser coverage is Chromium-only at 1440×900 with
+  synthetic gamepad input.
 
 Details and limitations: [test-report.md](test-report.md).

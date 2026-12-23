@@ -45,7 +45,7 @@ This table records how far each milestone has progressed. Details are in
 | --- | --- | --- | --- |
 | M0 Foundation | Done | Documents, registry, ADRs 0001-0010 | – |
 | M1 Evidence and prototypes | Partial | M1-08 subset: experiment packages with validation, `.olpkg` integrity-checked export/import, persistent install | Hardware probes M1-01..M1-07 (no Rust, no target machines, no webcam); package signing and library index not built |
-| M2 Core infrastructure | Partial (web) | Orchestrator, Tier 0 solvers, instruments, measurement records, analysis, IndexedDB workspace store, UI shell, keyboard/mouse controls, four packages, CI workflow with 136 unit tests and 8 Playwright browser tests (pass locally; first GitHub run pending) | Tauri/Rust core, SQLite, Python sidecar |
+| M2 Core infrastructure | Partial (web) | Orchestrator, Tier 0 solvers, instruments, measurement records, analysis, IndexedDB workspace store, UI shell, keyboard/mouse controls, four packages, CI workflow with 136 unit tests and 8 Playwright browser tests (push run on GitHub: success) | Tauri/Rust core, SQLite, Python sidecar |
 | M3 Interaction v1 | Partial | State machine, grasp spring-damper component, seated/standing locomotion, keyboard/mouse alternatives, standard gamepad mapping (synthetic test only), display/accessibility settings | Camera provider, tracking benchmark, physical gamepad test, usability tests |
 | M4 Pilot experiment (SHM) | Partial | Complete web flow; 4 numerical reference cases pass | Usability, cross-platform and physical verification; status stays experimental |
 | M5 First release set | Partial | All four candidate experiments implemented with numerical reference cases | Validation evidence of M4 type for each; independent review |

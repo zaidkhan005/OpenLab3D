@@ -42,9 +42,14 @@ Playwright tests and run them in CI.
   3000 was running). Fixed with `--bypass-lock` in the Playwright webServer
   command.
 
+- **GitHub Actions:** the workflow ran on the pushed commit `a674079` and the
+  `push` run (51424334364) finished with conclusion **success** in about 91 s
+  (19:55:05 to 19:56:36 UTC): npm ci, typecheck, 136 unit tests, build,
+  Chromium install with system dependencies, 8 browser tests. The separate
+  `pull_request` run for the same commit was still in progress at that time.
+
 ### Not done / open
 
-- The updated CI workflow has not run on GitHub yet.
 - Browser coverage is Chromium-only at 1440x900; no WebKit/Firefox, no
   keyboard-only pass, no window resizes, no physical gamepad (see
   `docs/testing/test-report.md` §9).
