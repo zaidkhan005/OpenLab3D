@@ -19,6 +19,23 @@ Vitest test suite (run with `npm test`, or `npx vitest run` for one pass).
 Results and gaps: [docs/testing/test-report.md](../docs/testing/test-report.md),
 [docs/scientific-validation/validation-status.md](../docs/scientific-validation/validation-status.md).
 
-Not in this folder yet: browser smoke tests (see backlog B-04). No fixture
-recordings are stored in the repository; fixtures must come from consenting
-team members, stay local, and never be uploaded.
+## Browser tests (`tests/browser/`)
+
+Playwright tests run with `npm run test:e2e` (config: `playwright.config.ts`).
+They start the Vite dev server and use headless Chromium with software WebGL2.
+Install the browser once with `npx playwright install chromium` (CI uses
+`npx playwright install --with-deps chromium`).
+
+| File | Tests | Flow |
+| --- | --- | --- |
+| `settings.spec.ts` | 2 | Text size, high contrast, reduced motion; stored settings; persistence after reload |
+| `packages.spec.ts` | 3 | `.olpkg` export, tampered package rejected, valid package installs / runs / survives reload / removal keeps the saved run |
+| `gamepad.spec.ts` | 3 | Synthetic standard gamepad: status, stick moves the view, enable toggle, discrete buttons raise no errors |
+| `helpers.ts` | – | Shared helpers (fake gamepad, error collector, tabs) |
+
+Results and limits: [docs/testing/test-report.md](../docs/testing/test-report.md) §9.
+The browser suite is Chromium-only and uses synthetic input; no physical
+gamepad and no target hardware were tested.
+
+No fixture recordings are stored in the repository; fixtures must come from
+consenting team members, stay local, and never be uploaded.

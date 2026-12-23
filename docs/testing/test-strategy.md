@@ -82,15 +82,16 @@ and results.
 ## 7. Current status (2026-12-23)
 
 - Category 1: 136 Vitest tests in 11 files pass (`npx vitest run`); typecheck
-  and production build pass. Browser smoke checks were run with temporary
-  Playwright scripts outside the repository (not yet an in-repo test suite).
-  A CI workflow (`.github/workflows/ci.yml`) runs typecheck, tests and build on
-  push; its first GitHub run is pending.
+  and production build pass. 8 Playwright browser tests in `tests/browser/`
+  pass locally (`npm run test:e2e`, 2.0 min, Chromium with software WebGL2).
+  A CI workflow (`.github/workflows/ci.yml`) runs typecheck, unit tests, build
+  and the browser tests on push; its first GitHub run is pending.
 - Category 2: no target-hardware performance measurement yet.
 - Category 3: 14 numerical reference cases pass for the four Tier 0 solvers;
   all experiments stay `experimental` (ADR-0016).
 - Category 4: not performed.
-- CI gates in §6 exist as a workflow file; in-repo browser tests are still
-  open (backlog B-04).
+- CI gates in §6 exist as a workflow file and include the browser tests; the
+  workflow has not run on GitHub yet. Browser coverage is Chromium-only at
+  1440×900 with synthetic gamepad input.
 
 Details and limitations: [test-report.md](test-report.md).

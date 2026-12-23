@@ -132,3 +132,48 @@ started normally.
 - The CI workflow has not run on GitHub yet (local steps pass).
 - No physical gamepad, screen reader, keyboard-only pass or window-resize pass.
 - No target-hardware runs or performance measurements.
+
+## 9. Addendum — in-repo Playwright browser tests (backlog B-04)
+
+The smoke scripts that lived in `/tmp` are now an in-repository Playwright
+suite: `tests/browser/` with configuration `playwright.config.ts`.
+
+| Command | What it does |
+| --- | --- |
+| `npm run test:e2e` | Starts the Vite dev server on port 5173 (`--strictPort --bypass-lock`) and runs the 8 tests in headless Chromium with software WebGL2 (SwiftShader) |
+
+Test files:
+
+| File | Tests | Flow |
+| --- | --- | --- |
+| `tests/browser/settings.spec.ts` | 2 | Defaults; text size (computed zoom 1.3), high contrast (computed background changes), reduced motion; `localStorage` content; persistence after reload; switching back |
+| `tests/browser/packages.spec.ts` | 3 | `.olpkg` export download (validated with the app's own reader); tampered content rejected (SHA-256 message, nothing installed); valid copy installs with licence, runs, saves a run, survives reload, appears as "(imported)"; removal keeps the saved run marked "package missing (records kept)" |
+| `tests/browser/gamepad.spec.ts` | 3 | Synthetic standard Gamepad object: "Connected" status, left stick moves the view, disabling the setting stops it, re-enabling restores it; A/B/LB/RB presses raise no errors |
+
+Each test also asserts that no console error and no page error occurred.
+
+### Result on 2026-12-23 (this container)
+
+- `npm run test:e2e`: **8 passed (2.0 min), exit 0** (Playwright 1.66.1,
+  Chromium headless shell, revision 1260, software WebGL2).
+- Local runs of the suite in this container need the system libraries and fonts
+  that are not installed for the headless shell; they were supplied from `/tmp`
+  through `LD_LIBRARY_PATH` and `FONTCONFIG_FILE` and are **not** part of the
+  repository. On a normal desktop or a GitHub runner these are present or are
+  installed by `npx playwright install --with-deps chromium`.
+- The CI workflow now installs Chromium and runs `npm run test:e2e` after the
+  build, and uploads the report on failure. **The workflow has not run on
+  GitHub yet** (local steps pass).
+
+### What these tests do not show
+
+- Only headless Chromium with software WebGL2 at 1440×900 was exercised. No
+  WebKit, Firefox, WKWebView, WebView2, Windows or macOS run.
+- The gamepad is a synthetic Gamepad-shaped object; no physical controller.
+  A→select→grab, RT walking and LB/RB operating a knob are not asserted in the
+  browser (mapping edges are unit tests). The view comparison is a screenshot
+  difference, not a camera position reading.
+- The settings tests check computed CSS values and the stored JSON, not a
+  human usability judgement or a visual review.
+- Timing-dependent waits (about 2.2 s after load for the first 3D frames) are
+  sized for slow software rendering; CI keeps 1 retry for this reason.

@@ -68,7 +68,7 @@ the method, machine and date in `docs/testing/test-report.md`.
 | B-01 | Tauri 2 desktop shell around `dist/` (Rust core, commands, window, CSP) | Blocked | Needs Rust toolchain + target machines to build and test (ADR-0011) |
 | B-02 | Tracking provider (pinned MediaPipe Tasks Vision + WASM + model files, telemetry block, network test, camera flow, calibration) | Blocked | Needs webcam + target machines for verification; telemetry block must be proven by capture (ADR-0014, R-05) |
 | B-03 | CI workflow: `npm ci`, typecheck, unit tests, build on every push | Done (file added; first GitHub run pending) | `.github/workflows/ci.yml`; local exit codes match the steps |
-| B-04 | In-repo browser smoke tests (Playwright dev dependency) for the four experiments | Next | The smoke scripts used on 2026-12-23 were kept outside the repo (in /tmp); move them into `tests/browser/` and run in CI |
+| B-04 | In-repo browser smoke tests (Playwright dev dependency) | Done (settings, `.olpkg` packages, gamepad; 8 tests, 2.0 min, pass locally); CI step added, first GitHub run pending | `tests/browser/`, `playwright.config.ts`, `npm run test:e2e`; Chromium only, 1440×900, synthetic gamepad |
 | B-05 | SQLite workspace backend behind `WorkspaceBackend` | Blocked | Part of B-01 |
 | B-06 | Physics prototype and integration (Havok vs Rapier, deterministic step, grasp/carry, pouring inputs) | Blocked | Needs target hardware for measurement; partial prototype possible in browser |
 | B-07 | GLB apparatus assets through a build-time pipeline + manifests | Next | Replaces procedural meshes (ADR-0012, M1-06) |
@@ -102,9 +102,10 @@ the method, machine and date in `docs/testing/test-report.md`.
 
 Done in the second implementation round (2026-12-23): CI file (B-03), `.olpkg`
 format and persistent import (B-08), gamepad mapping and accessibility settings
-(B-13), and OQ-01 content licence (ADR-0001 accepted).
+(B-13), and OQ-01 content licence (ADR-0001 accepted). Done in the third
+round: Playwright browser tests in the repo and in CI (B-04).
 
-1. Move the browser smoke checks into the repository as Playwright tests and run them in CI (B-04).
+1. Let CI run on GitHub and check the result (unit + browser tests).
 2. Replace primitive apparatus with GLB assets from a build-time pipeline (B-07).
 3. Add package signing only when a key and release process exist; add the library index and downloads after OQ-10 (B-21).
 4. Reduce bundle size by deep Babylon imports and code splitting (B-18).

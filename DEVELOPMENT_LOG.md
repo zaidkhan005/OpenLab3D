@@ -5,6 +5,58 @@ remains open. No entry claims a result that was not observed.
 
 ---
 
+## 2026-12-23 — Implementation phase, round 3 (in-repo browser tests, B-04)
+
+Trigger: owner request to move the browser smoke checks into the repo as
+Playwright tests and run them in CI.
+
+### Done
+
+- Added `@playwright/test` 1.66.1 as a dev dependency (exact version, matching
+  the Chromium revision used earlier) and the script `npm run test:e2e`.
+- `playwright.config.ts`: testDir `tests/browser`, one Chromium worker (software
+  WebGL2 launch flags), viewport 1440x900, 90 s test timeout, one retry in CI,
+  trace and screenshot on failure, HTML report in CI; starts the Vite dev
+  server on 5173 with `--strictPort --bypass-lock` and reuses an existing
+  server outside CI.
+- `tests/browser/helpers.ts`: synthetic standard Gamepad object install
+  (complete Gamepad shape), stick/button setters, error collector, app/tab
+  open helpers, callout and option readers.
+- 8 browser tests: `settings.spec.ts` (2), `packages.spec.ts` (3),
+  `gamepad.spec.ts` (3). Every test asserts zero console and page errors.
+- CI: installs Chromium (`npx playwright install --with-deps chromium`), runs
+  `npm run test:e2e` after the build, uploads report and results on failure,
+  timeout raised to 20 minutes. `.gitignore` covers Playwright output.
+- `tsconfig.json` includes `playwright.config.ts`; Vitest still matches only
+  `tests/**/*.test.ts`, so the two runners do not overlap.
+
+### Checks and observations
+
+- `npx tsc --noEmit` exit 0; `npx vitest run` 136/136 pass.
+- `npm run test:e2e` on this container: **8 passed (2.0 min), exit 0**.
+  The local run needed the headless shell libraries and fonts supplied from
+  `/tmp/pw` via `LD_LIBRARY_PATH` and `FONTCONFIG_FILE`; these are environment
+  details of this container and are not in the repository.
+- First local attempt failed before any test ran: Vite refused to start a
+  second dev server for the project (command lock; the preview server on port
+  3000 was running). Fixed with `--bypass-lock` in the Playwright webServer
+  command.
+
+### Not done / open
+
+- The updated CI workflow has not run on GitHub yet.
+- Browser coverage is Chromium-only at 1440x900; no WebKit/Firefox, no
+  keyboard-only pass, no window resizes, no physical gamepad (see
+  `docs/testing/test-report.md` §9).
+
+### Next
+
+1. Let CI run on GitHub and check the result.
+2. GLB apparatus pipeline (B-07) or bundle-size reduction (B-18).
+3. Tauri shell + SQLite when Rust and target machines exist (B-01, B-05).
+
+---
+
 ## 2026-12-23 — Implementation phase, round 2 (packages, settings, gamepad, CI)
 
 Trigger: owner instruction "continue you have full authority".

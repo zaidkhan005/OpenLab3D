@@ -28,6 +28,7 @@ npm test           # 136 unit and validation tests (Vitest)
 npm run typecheck  # tsc --noEmit
 npm run build      # production build in dist/
 npm run preview    # serve the built dist/
+npm run test:e2e   # 8 browser tests (Playwright; first time: npx playwright install chromium)
 ```
 
 The web build is the current target (ADR-0011). It runs in a browser; a packaged
@@ -82,7 +83,7 @@ Gamepad (standard mapping, on by default in Controls): left stick moves, right s
 | Path | Purpose |
 | --- | --- |
 | [src/](src/) | Application source (React UI, Babylon.js scene, solvers, instruments, storage) |
-| [tests/](tests/) | Vitest unit and scientific validation tests |
+| [tests/](tests/) | Vitest unit and scientific validation tests; `tests/browser/` holds the Playwright browser tests |
 | [docs/development-plan.md](docs/development-plan.md) | Master plan, audit, prioritised backlog, blocked items |
 | [docs/testing/test-report.md](docs/testing/test-report.md) | What was run on 2026-12-23 and what it does not show |
 | [docs/scientific-validation/validation-status.md](docs/scientific-validation/validation-status.md) | Validation results and criteria for "validated" |
