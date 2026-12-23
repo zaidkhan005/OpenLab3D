@@ -5,3 +5,8 @@ dist/
 coverage/
 .vite/
 *.tsbuildinfo
+
+# Playwright browser test output
+test-results/
+playwright-report/
+blob-report/
