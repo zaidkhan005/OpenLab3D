@@ -183,7 +183,9 @@ export function analyzeTitration(records: readonly MeasurementRecord[], params: 
     formula: 'V_eq = volume at max |delta pH / delta V|',
     method: 'central differences on the measured points; uncertainty estimated from the titration step (rectangular, +/- step/2)',
     inputs: [...volRecs.map((r) => r.id), ...phRecs.map((r) => r.id)],
-    notes: `Titration step = ${eq.step} mL. This estimate is limited by the measurement spacing, not by the burette resolution; smaller steps near the end point improve it.`,
+    notes: `Titration step = ${eq.step} mL. This estimate is limited by the measurement spacing, not by the burette resolution; smaller steps near the end point improve it.${
+      eq.atEdge ? ' The steepest point lies at the edge of the measured range: record points on both sides of the pH jump before relying on this value.' : ''
+    }`,
   });
 
   const ca = params.acidConcentration;

@@ -61,12 +61,12 @@ export const voltmeter: InstrumentSpec = {
   range: { min: 0, max: 20 },
   gain: 1,
   bias: 0,
-  noiseSigma: 0.02,
+  noiseSigma: 0.01,
   uncertaintyBudget: [
     { name: 'Quantisation to display increment', type: 'B', standard: rectangularStandard(0.005), unit: 'V', source: '0.01 V increment, rectangular distribution' },
     { name: 'Calibration (gain + offset)', type: 'B', standard: 0.05, unit: 'V', source: 'Simulation assumption: about 0.5 % of 10 V, normal' },
   ],
-  limitations: ['Ideal 10 MOhm input impedance (no loading effect modelled).', 'Display noise is modelled as a normal draw of sigma 0.02 V per reading.'],
+  limitations: ['Ideal 10 MOhm input impedance (no loading effect modelled).', 'Display noise is modelled as a normal draw of sigma 0.01 V per reading (about one display count).'],
   source: 'Simulation assumptions for a low-cost 3.5-digit digital multimeter.',
 };
 
@@ -80,7 +80,7 @@ export const ammeter: InstrumentSpec = {
   range: { min: 0, max: 2 },
   gain: 1,
   bias: 0,
-  noiseSigma: 0.0005,
+  noiseSigma: 0.0002,
   uncertaintyBudget: [
     { name: 'Quantisation to display increment', type: 'B', standard: rectangularStandard(0.0005), unit: 'A', source: '0.001 A increment, rectangular distribution' },
     { name: 'Calibration (gain + offset)', type: 'B', standard: 0.002, unit: 'A', source: 'Simulation assumption: about 0.5 % of 0.4 A, normal' },

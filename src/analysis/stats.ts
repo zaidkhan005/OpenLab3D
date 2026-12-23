@@ -129,14 +129,17 @@ export function steepestPoint(volumes: number[], pHs: number[]): { volume: numbe
  * discrete points; the uncertainty comes from the step size, not from the
  * interpolation itself.
  */
-export function estimateEquivalenceVolume(volumes: number[], pHs: number[]): { volume: number; step: number } {
+export function estimateEquivalenceVolume(volumes: number[], pHs: number[]): { volume: number; step: number; atEdge: boolean } {
   const steep = steepestPoint(volumes, pHs);
   const idx = volumes.indexOf(steep.volume);
   const step = Math.min(
     volumes[idx] - volumes[idx - 1],
     volumes[idx + 1] - volumes[idx],
   );
-  return { volume: steep.volume, step };
+  // A steepest point at the first or last interior point means the measured
+  // range does not show the steepest part of the curve on both sides.
+  const atEdge = idx <= 1 || idx >= volumes.length - 2;
+  return { volume: steep.volume, step, atEdge };
 }
 
 /** Propagate independent relative uncertainties (fractional) to a product/quotient. */

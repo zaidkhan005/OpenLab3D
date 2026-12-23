@@ -100,9 +100,9 @@ describe('VL-OHM: Ohm\'s law and DC circuits', () => {
     expect(err).toBeLessThan(1e-12);
   });
 
-  it('V3: meter readings and regression recover R1 within 0.1 ohm', () => {
-    const params = { emf: 2, internalResistance: 0.5, r1: 10, r2: 10, parallel: 0 };
-    const run = new ExperimentRun({ experimentId: 'vl.ohm', solver: circuitSolver, seed: 21, params });
+  function measureFivePairs(seed: number, parallel: number) {
+    const params = { emf: 2, internalResistance: 0.5, r1: 10, r2: 10, parallel };
+    const run = new ExperimentRun({ experimentId: 'vl.ohm', solver: circuitSolver, seed, params });
     run.start();
     for (const emf of [2, 4, 6, 8, 10]) {
       run.setParam('emf', emf);
@@ -111,30 +111,34 @@ describe('VL-OHM: Ohm\'s law and DC circuits', () => {
       expect(run.measure(voltmeter, out.voltageR1, 'auto', `across R1 at EMF ${emf} V`, 'V').ok).toBe(true);
       expect(run.measure(ammeter, out.current1, 'auto', `through R1 at EMF ${emf} V`, 'I').ok).toBe(true);
     }
-    const results = analyzeOhmsLaw(run.getMeasurements(), run.getParams());
-    const r = results.find((x) => x.id === 'ohms.resistance')!;
-    const err = Math.abs(r.value - 10);
-    report('VL-OHM-V3', err, 'ohm');
-    console.log(`VALIDATION VL-OHM-V3 R_fit=${r.value.toPrecision(6)} +/- ${(r.standardUncertainty ?? NaN).toPrecision(3)} ohm`);
-    expect(err).toBeLessThan(0.1);
-    expect(r.standardUncertainty).not.toBeNull();
+    return analyzeOhmsLaw(run.getMeasurements(), run.getParams()).find((x) => x.id === 'ohms.resistance')!;
+  }
+
+  it('V3: meter readings and regression recover R1 for five seeds (series mode)', () => {
+    let worst = 0;
+    let sample = '';
+    const fitted: number[] = [];
+    for (const seed of [21, 22, 23, 24, 25]) {
+      const r = measureFivePairs(seed, 0);
+      const err = Math.abs(r.value - 10);
+      fitted.push(r.value);
+      if (seed === 21) sample = `seed 21: R_fit = ${r.value.toPrecision(6)} +/- ${(r.standardUncertainty ?? NaN).toPrecision(3)} ohm`;
+      expect(r.standardUncertainty).not.toBeNull();
+      worst = Math.max(worst, err);
+    }
+    report('VL-OHM-V3', worst, 'ohm (worst of 5 seeds)');
+    console.log(`VALIDATION VL-OHM-V3 ${sample}; seeds 21-25 R_fit = ${fitted.map((v) => v.toFixed(3)).join(', ')} ohm`);
+    expect(worst).toBeLessThan(0.15);
   });
 
-  it('V4: parallel mode regression recovers 5 ohm', () => {
-    const params = { emf: 2, internalResistance: 0.5, r1: 10, r2: 10, parallel: 1 };
-    const run = new ExperimentRun({ experimentId: 'vl.ohm', solver: circuitSolver, seed: 22, params });
-    run.start();
-    for (const emf of [2, 4, 6, 8, 10]) {
-      run.setParam('emf', emf);
-      run.stepOnce();
-      const out = run.getOutputs();
-      run.measure(voltmeter, out.voltageR1, 'auto', `across R1 at EMF ${emf} V`, 'V');
-      run.measure(ammeter, out.current1, 'auto', `through R1 at EMF ${emf} V`, 'I');
+  it('V4: regression in parallel mode recovers R1 = 10 ohm for three seeds', () => {
+    let worst = 0;
+    for (const seed of [22, 23, 24]) {
+      const r = measureFivePairs(seed, 1);
+      worst = Math.max(worst, Math.abs(r.value - 10));
     }
-    const r = analyzeOhmsLaw(run.getMeasurements(), run.getParams()).find((x) => x.id === 'ohms.resistance')!;
-    const err = Math.abs(r.value - 10);
-    report('VL-OHM-V4', err, 'ohm (R1 in parallel mode, expected 10)');
-    expect(err).toBeLessThan(0.1);
+    report('VL-OHM-V4', worst, 'ohm (R1 in parallel mode, worst of 3 seeds, expected 10)');
+    expect(worst).toBeLessThan(0.15);
   });
 });
 

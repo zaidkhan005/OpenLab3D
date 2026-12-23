@@ -32,8 +32,8 @@ function niceBounds(min: number, max: number): [number, number] {
 
 export function buildScatterSvg(opts: ScatterSvgOptions): string {
   const width = 560;
-  const height = 320;
-  const m = { left: 64, right: 18, top: 34, bottom: 48 };
+  const height = 332;
+  const m = { left: 64, right: 18, top: 54, bottom: 44 };
   const plotW = width - m.left - m.right;
   const plotH = height - m.top - m.bottom;
   const all = opts.series.flatMap((s) => s.points).filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]));
@@ -70,7 +70,7 @@ export function buildScatterSvg(opts: ScatterSvgOptions): string {
   }
 
   const legend = opts.series
-    .map((s, i) => `<g transform="translate(${m.left + i * 170},${height - 12})"><rect width="10" height="10" y="-9" fill="${s.color}"/><text x="15" y="0" font-size="11" fill="#17212b">${escapeHtml(s.label)}</text></g>`)
+    .map((s, i) => `<g transform="translate(${m.left + i * 170},38)"><rect width="10" height="10" y="-9" fill="${s.color}"/><text x="15" y="0" font-size="11" fill="#17212b">${escapeHtml(s.label)}</text></g>`)
     .join('');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${escapeHtml(opts.title)}">
@@ -79,7 +79,7 @@ export function buildScatterSvg(opts: ScatterSvgOptions): string {
   ${grid}
   <line x1="${m.left}" y1="${height - m.bottom}" x2="${width - m.right}" y2="${height - m.bottom}" stroke="#9aa8b6" stroke-width="1.2"/>
   <line x1="${m.left}" y1="${m.top}" x2="${m.left}" y2="${height - m.bottom}" stroke="#9aa8b6" stroke-width="1.2"/>
-  <text x="${m.left + plotW / 2}" y="${height - 26}" text-anchor="middle" font-size="12" fill="#17212b">${escapeHtml(opts.xLabel)}</text>
+  <text x="${m.left + plotW / 2}" y="${height - 9}" text-anchor="middle" font-size="12" fill="#17212b">${escapeHtml(opts.xLabel)}</text>
   <text transform="translate(16,${m.top + plotH / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="#17212b">${escapeHtml(opts.yLabel)}</text>
   ${body}
   ${legend}

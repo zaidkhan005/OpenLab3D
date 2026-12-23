@@ -98,5 +98,8 @@ describe('titration curve analysis', () => {
     const eq = estimateEquivalenceVolume(volumes, pHs);
     expect(eq.volume).toBe(25);
     expect(eq.step).toBe(1);
+    expect(eq.atEdge).toBe(false);
+    // Steepest point at the end of the recorded range is flagged as an edge estimate.
+    expect(estimateEquivalenceVolume([20, 22, 24, 26], [3, 3.5, 4, 4.5]).atEdge).toBe(true);
   });
 });

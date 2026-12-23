@@ -1,8 +1,22 @@
 # tests/
 
-Reserved for tests and test fixtures. **No tests exist in the foundation phase.**
+Vitest test suite (run with `npm test`, or `npx vitest run` for one pass).
 
-- Strategy: [docs/testing/test-strategy.md](../docs/testing/test-strategy.md)
-- Tracking benchmark plan: [research/benchmark-methodology/tracking-benchmark-plan.md](../research/benchmark-methodology/tracking-benchmark-plan.md)
-- Fixture recordings (if any) are made from consenting team members, stored only
-  here (planned folder: `tests/fixtures/`), and never uploaded.
+| File | Area |
+| --- | --- |
+| `solvers.test.ts` | SHM, circuit, optics, titration solvers vs analytic values |
+| `measurement.test.ts` | Quantisation, resolution, seeded noise, uncertainty budget, catalogue |
+| `orchestrator.test.ts` | Fixed-step clock, frame-rate independence, events, snapshots, reset |
+| `stats.test.ts` | Statistics, OLS fit, propagation, equivalence estimate |
+| `interaction.test.ts` | Interaction state machine, locomotion, grasp constraint, null tracking |
+| `storage.test.ts` | Workspace store, exports, report HTML, graph SVG |
+| `experiments.test.ts` | Package validation, round trip, analyses |
+| `markdown.test.ts` | Markdown rendering and escaping |
+| `validation.test.ts` | Scientific reference cases (14) for the four experiments |
+
+Results and gaps: [docs/testing/test-report.md](../docs/testing/test-report.md),
+[docs/scientific-validation/validation-status.md](../docs/scientific-validation/validation-status.md).
+
+Not in this folder yet: browser smoke tests (see backlog B-04). No fixture
+recordings are stored in the repository; fixtures must come from consenting
+team members, stay local, and never be uploaded.

@@ -1,9 +1,19 @@
 # src/
 
-Reserved for application source code. **No application code exists in the
-foundation phase.**
+Application source for OpenLab 3D v0.1.0 (web build).
 
-The planned module layout is described in
-[docs/architecture/system-architecture.md](../docs/architecture/system-architecture.md) §2–§3.
-Do not start implementation before the M0 review and the M1 evidence milestone
-([ROADMAP.md](../ROADMAP.md)).
+| Path | Contents |
+| --- | --- |
+| `main.tsx`, `App.tsx`, `styles.css` | React entry and main UI (experiment selector, tabs, run loop, save/load/export) |
+| `core/` | Seeded RNG, measurement model, fixed-step orchestrator |
+| `solvers/` | Solver interface and four Tier 0 solvers: `shm.ts`, `circuit.ts`, `optics.ts`, `titration.ts` |
+| `instruments/` | Instrument catalogue (photogate, metre ruler, voltmeter, ammeter, pH meter, burette) with declared simulation parameters |
+| `experiments/` | Experiment package types, validation, registry and the four built-in packages |
+| `analysis/` | Statistics, experiment analyses, CSV/JSON/HTML export, SVG graphs |
+| `storage/` | Workspace store with IndexedDB and memory backends |
+| `interaction/` | Interaction state machine, locomotion profiles, spring-damper grasp, tracking interface and null runtime |
+| `scene/` | Babylon.js lab room and procedural apparatus scenes |
+| `ui/` | Markdown renderer, graph helpers |
+
+Architecture: [ARCHITECTURE.md](../ARCHITECTURE.md) §8 (implementation status).
+Not yet in `src/`: Tauri shell, camera tracking provider, physics engine.
