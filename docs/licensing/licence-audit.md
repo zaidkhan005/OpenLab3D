@@ -48,7 +48,7 @@ terms and must be audited per release.
 | python-build-standalone | MPL-2.0 | Python runtime |
 | uv, PyO3 | MIT OR Apache-2.0 | Tools / embedding |
 | PyInstaller | GPL with bootloader exception | Packaging (if used) |
-| Sonnet/Edge/WebView2 (OS component) | OS-provided, not bundled | Windows only |
+| Microsoft Edge WebView2 (OS component) | OS-provided, not bundled | Windows only |
 
 ### Weak copyleft (separate process or LGPL notices; do not statically link into core)
 

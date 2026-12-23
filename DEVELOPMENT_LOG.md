@@ -24,8 +24,9 @@ remains open. No entry claims a result that was not observed.
 - Webcam tracking: MediaPipe Tasks Vision (code and model licences, runtimes,
   telemetry findings), OpenPose, MMPose/RTMPose, MoveNet, ONNX Runtime Web;
   finger-curl evidence; walking-in-place and head-pose methods.
-- Scientific solvers and libraries (about 45 candidates): licences, platform
-  availability, maintenance, packaging shape.
+- Scientific solvers, libraries, data sources, and runtime/storage options
+  (chemistry, engineering, biology, mathematics/analysis, storage, Python
+  runtime): licences, platform availability, maintenance, packaging shape.
 - Asset tools, glTF/STEP/PDB formats, data-source licences.
 
 Sources are recorded in `research/` documents and `research/scientific-references/`.
@@ -66,6 +67,22 @@ Plus `docs/`, `research/`, and folder placeholders for `experiments/`, `assets/`
 - NEURON and COBRApy licence details, and napari licence file, not independently
   verified (see registry).
 - Exact macOS minimum version not fixed (OQ-06).
+
+### Pre-PR verification (same day)
+
+- Checked all files in commit `de5cb87`: 52 changed files (51 added, 1 modified;
+  `LICENSE` unchanged). All are present in the branch.
+- Checked 86 relative Markdown links: 0 broken. Other path strings in backticks
+  refer to future package files (for example `asset.json`, `installed.json`) or
+  the planned `tests/fixtures/` folder, not to missing repository files.
+- Parsed the Integration Registry with a YAML parser: 67 entries, all required
+  fields present, status values valid (31 Discovered, 28 Evaluating, 8 Rejected,
+  0 Accepted, 0 Integrated).
+- Corrections made: gamepad support now marked Proposed (it was marked
+  Confirmed; the brief confirms keyboard/mouse alternatives only); a typo in the
+  licence audit corrected; the research index row added to README; registry
+  entry counts added; "TBD" replaced by "under investigation" in ARCHITECTURE.md.
+- No benchmarks, tests, or validation were run.
 
 ### Recommended next step
 

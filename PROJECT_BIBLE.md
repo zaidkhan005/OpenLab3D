@@ -113,8 +113,9 @@ future feature, not part of the first release.
    steer.
 7. **Separation of movement and view.** Locomotion direction and head view
    direction are independent, so looking around never changes travel direction.
-8. **Always-available alternatives.** Keyboard, mouse, and gamepad controls cover
-   all functions when tracking is off or unsuitable.
+8. **Always-available alternatives.** Keyboard and mouse controls cover all
+   functions when tracking is off or unsuitable. Gamepad support is a proposed
+   addition.
 9. **Local tracking only.** Webcam processing is local. No footage is stored by
    default or transmitted. Tracking status is visible and the camera can be
    disabled.

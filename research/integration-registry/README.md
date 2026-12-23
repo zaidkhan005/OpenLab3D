@@ -2,6 +2,9 @@
 
 Source of truth: [registry.yaml](registry.yaml). Research snapshot: 2026-12-23.
 
+Current contents: 67 entries — 31 Discovered, 28 Evaluating, 8 Rejected,
+0 Accepted, 0 Integrated.
+
 ## Status definitions
 
 | Status | Meaning |

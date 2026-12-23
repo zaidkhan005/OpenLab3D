@@ -60,7 +60,7 @@ Status: **proposed architecture** for review. Detailed designs are in
 | **3D Rendering** | WebView (Babylon.js) | Scene graph, PBR materials, glTF assets, camera, picking/highlight, visual feedback | Decide scientific state |
 | **Interaction** | WebView workers + controller modules | Camera capture, tracking controllers (head, hand, body, trigger), state machine (look/select/grab/manipulate/release), locomotion profiles | Write directly into solver state; use raw landmarks as object transforms |
 | **Orchestration** | WebView (deterministic engine module) + Rust supervisor | Experiment lifecycle, simulation clock, event bus, state snapshots, solver calls, measurement scheduling | Depend on render frame timing |
-| **Physics interaction** | WebView physics (Havok or Rapier, TBD) | Contacts, grasp constraints, joints, object motion | Compute scientific results (titration, circuits, optics...) |
+| **Physics interaction** | WebView physics (Havok or Rapier, under investigation) | Contacts, grasp constraints, joints, object motion | Compute scientific results (titration, circuits, optics...) |
 | **Scientific models** | Solver modules (TS/Rust) or solver sidecars (Python/native) | Governing equations, numerical methods, return results with units and metadata | Display UI or touch the file system directly |
 | **Instrumentation** | Instrument model layer (TS) over solver results + measurement model | Calibration, resolution, noise, bias, uncertainty, display | Invent values that have no model |
 | **Data** | Rust core + SQLite | Projects, experiment records, raw/processed observations, settings, package metadata, cache | Be overwritten by package removal |

@@ -27,7 +27,7 @@ No "Proposed" requirement is a confirmed decision. No target below is a measured
 | FR-05 | The application runs offline after installation; no mandatory account, paid API, or cloud service is used. | Confirmed |
 | FR-06 | The application manages projects, experiments, observations, measurements, results, graphs, reports, imported data, settings, and content. | Confirmed |
 | FR-07 | The application shows visible tracking status, camera on/off control, and clear camera permission information. | Confirmed |
-| FR-08 | Keyboard, mouse, and gamepad controls provide every function available through tracking (alternative controls). | Confirmed |
+| FR-08 | Keyboard and mouse controls provide every function available through tracking (alternative controls). Gamepad support is an additional proposed option. | Confirmed (keyboard/mouse); Proposed (gamepad) |
 | FR-09 | The user can calibrate, recentre, enable/disable, and configure sensitivity and dead zones for each tracking controller. | Confirmed |
 
 ### 1.2 Interaction (head, hands, locomotion)
@@ -170,7 +170,7 @@ were observed in the payload. This conflicts with PRIV-04/OFF-06 and is a risk
 | --- | --- | --- |
 | ACC-01 | Standing and seated profiles provide access to every experiment, instrument, operation, analysis, and report function. | Confirmed |
 | ACC-02 | No experiment requires standing, walking, leaning, or torso twist. | Confirmed |
-| ACC-03 | Keyboard, mouse, and gamepad provide alternative controls for every function. | Confirmed |
+| ACC-03 | Keyboard and mouse provide alternative controls for every function. Gamepad support is a proposed addition. | Confirmed (keyboard/mouse); Proposed (gamepad) |
 | ACC-04 | Head-tracking parameters (sensitivity, dead zone, smoothing, limits) are configurable; a view that never causes motion-induced discomfort is possible. | Confirmed |
 | ACC-05 | UI text size, contrast, and reduced-motion options are configurable. | Proposed |
 | ACC-06 | A user who cannot use a camera can complete every task with alternative controls. | Confirmed |

@@ -26,6 +26,7 @@ proposed decisions, roadmap, and risks.
 | [docs/scientific-validation/](docs/scientific-validation/) | Validation policy and experiment evaluation |
 | [docs/testing/](docs/testing/) | Test strategy |
 | [docs/licensing/](docs/licensing/) | Licence audit and inclusion policy |
+| [docs/research/](docs/research/) | Research index and research method notes |
 | [docs/decisions/](docs/decisions/) | Architecture Decision Records |
 | [research/technology-comparisons/](research/technology-comparisons/) | Evidence-based technology research |
 | [research/integration-registry/](research/integration-registry/) | Integration Registry |
