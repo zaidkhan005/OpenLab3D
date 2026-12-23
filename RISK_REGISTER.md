@@ -26,10 +26,19 @@ problem. Review at every milestone.
 | R-18 | Hardware variance: different webcams, lighting, camera height, laptops | H | M | Users report failures not seen in dev | Calibration wizard, recentre, sensitivity, confidence feedback; documented camera placement guidance; benchmark matrix | Interaction | Open |
 | R-19 | Thermal throttling on fanless M2 during long sessions | M | M | Frame drops after minutes | Thermal test in benchmark; power settings; adaptive update rates | Performance | Open |
 | R-20 | GPL sidecar interpretation dispute (MPL-2.0 app distributing GPL executables) | L | M | Legal uncertainty raised | Keep separate processes, no linking; ship source/offers for distributed GPL binaries; avoid GPL where a permissive alternative exists | Legal | Open |
+| R-21 | v0.1.0 is a web build, not a packaged desktop app; no installer, no signed app, no Tauri core | H (present) | H | User expects a desktop app; distribution requires a browser or dev server | ADR-0011; backlog B-01 (needs Rust toolchain and target machines); web build has relative paths ready for a WebView | Distribution | Open |
+| R-22 | The app was exercised only in headless Chromium with software WebGL2 on Linux; frame rate, memory and WebView behaviour on M2 8 GB and Windows are unknown | H | H | Users report slow start, low frame rate or WebGL context loss on real hardware | Keep systems lightweight; run M1-01/M2 probes on target machines before any compatibility claim | Performance | Open |
+| R-23 | Numerical reference cases are mistaken for scientific validation of the experiments | M | H | A report or page states or implies "validated" | ADR-0016; status shown in UI, report and validation records as `experimental`; criteria listed | Science | Open |
+| R-24 | Simplified procedural apparatus is mistaken for physical fidelity (visual motion looks like simulated mechanics) | M | M | A user expects pouring, collisions or real instrument dynamics | Declared visual-only in ADR-0012 and UI note; replace with validated GLB assets (B-07) and physics (B-06) | Assets | Open |
+| R-25 | Data loss in the web build: IndexedDB can be cleared by the user or evicted; imported packages live only for the session | M | M | User loses saved runs after clearing site data or changing port/origin | Export run JSON and report; move to SQLite in the desktop shell (B-05); `.olpkg` persistent import (B-08) | Data | Open |
+| R-26 | Validation records become stale when a solver or instrument model changes | M | M | Solver version changes without re-running validation | Solver version recorded in packages and records; re-run `tests/validation.test.ts` on any change (validation-status.md §2) | Science | Open |
 
 ## Risk review points
 
-- M0 review: confirm scope and ownership.
+- M0 review: confirm scope and ownership. Done via owner handover 2026-12-23.
 - M1: close or re-score R-01..R-05, R-12, R-19 with probe results.
 - M3: re-score R-03, R-04, R-08, R-18 with usability tests.
 - M6: confirm R-10, R-11, R-15, R-17, R-20 before release.
+- 2026-12-23 implementation review: added R-21..R-26; R-02, R-04, R-18, R-19
+  remain open and are joined by R-22 as the main evidence gaps (no target
+  hardware, no webcam, no users). Tracked in `docs/development-plan.md` §5.

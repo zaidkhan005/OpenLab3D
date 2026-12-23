@@ -79,6 +79,15 @@ and results.
 | Benchmark suite | Before milestone completion and release candidates |
 | Validation records | Before releasing an experiment |
 
-## 7. Current status
+## 7. Current status (2026-12-23)
 
-No tests exist yet. No measurements or validation have been performed.
+- Category 1: 102 Vitest tests in 9 files pass (`npx vitest run`); typecheck
+  and production build pass. Browser smoke checks were run with a temporary
+  Playwright script outside the repository (not yet an in-repo test suite).
+- Category 2: no target-hardware performance measurement yet.
+- Category 3: 14 numerical reference cases pass for the four Tier 0 solvers;
+  all experiments stay `experimental` (ADR-0016).
+- Category 4: not performed.
+- CI gates in §6 are not set up yet.
+
+Details and limitations: [test-report.md](test-report.md).

@@ -234,3 +234,49 @@ were observed in the payload. This conflicts with PRIV-04/OFF-06 and is a risk
 | OQ-10 | Library hosting model (static index file vs server) for the first release. | M2 design |
 | OQ-11 | NEURON licence terms for redistribution. | Integration Registry |
 | OQ-12 | Legal treatment of GPL solver sidecars shipped inside an MPL-2.0 installer. | docs/licensing/licence-policy.md |
+
+---
+
+## 11. Implementation status (v0.1.0 web build, 2026-12-23)
+
+This section records what is actually implemented and checked. It does not
+change any requirement. "Partial" means some acceptance points work and are
+tested; the rest is listed. Evidence is in `docs/testing/test-report.md`.
+
+| Requirement group | Status | Notes |
+| --- | --- | --- |
+| FR-01 | Partial | Web application with UI, 3D, first-person navigation and experiment execution works. Desktop packaging (Tauri) not built (ADR-0011) |
+| FR-02, FR-03 | Partial | Look, select, grab/drag, operate, release implemented for parameter-changing actions (mass amplitude, lens position, EMF knob, stopcock). No free carrying, rotating or pouring (ADR-0015) |
+| FR-04 | Partial | Seated and standing profiles selectable and unit-tested at controller level; camera input unavailable (ADR-0014) |
+| FR-05 | Partial | No account, no paid API, no runtime network requests. Install/build currently needs npm; packaged offline installer does not exist |
+| FR-06 | Partial | Projects, experiments, measurements, results, graphs, reports, saved runs work. No import of external datasets |
+| FR-07, PRIV-01..03 | Partial | Tracking status shown; no camera is ever opened in this build (trivially private). Camera on/off control becomes meaningful with a provider |
+| FR-08, ACC-03, ACC-06 | Partial | Keyboard and mouse cover every function. Gamepad not implemented |
+| FR-09 | Not implemented | Calibration/recentre/sensitivity UI for tracking controllers not built |
+| FR-10, FR-12..FR-17 | Partial | Interfaces, confidence gating, state machine, grasp constraint and both locomotion profiles implemented and unit-tested with synthetic input; no camera provider, so not functional end-to-end |
+| FR-11 | Implemented | Looking never selects; explicit click selection; separate states tested |
+| FR-18 | Not evaluated | No tracking study |
+| FR-19 | Not implemented | No liquid carrying/pouring (deferred detail) |
+| FR-20 | Partial | Pressing/operating via wheel and sliders (stopcock, EMF knob); no turning of physical knobs by hand motion |
+| FR-21 | Implemented trivially | No camera capture, no storage or transmission of video |
+| FR-22, FR-23, SR-04 | Implemented | Six instrument models with calibration, resolution, seeded noise, quantisation, uncertainty budgets; every reading carries uncertainty |
+| FR-24 | Implemented | Raw measurements append-only; analysis recomputed from raw on load |
+| FR-25 | Partial | Mean, standard error, OLS fit, r², uncertainty propagation, significant-figure formatting; no curve fit library, statistics UI beyond experiment analyses |
+| FR-26, FR-28 | Partial | CSV (measurements, results), JSON (run), self-contained HTML report with measured/calculated/assumed labels; PDF and PNG/SVG file export not implemented (print to PDF from HTML) |
+| FR-27 | Partial | Assessment questions with answers and viva prompts per experiment; scope still open (OQ-09) |
+| FR-29..FR-33 | Partial | Built-in packages work offline; installed records and removal-keeps-records logic tested; JSON export/import (session-only); no downloads, version resolution, signatures or `.olpkg` ZIP |
+| FR-34..FR-37 | Partial | Packages carry identity, objectives, procedure, equations, assumptions, limitations, references, validation record; schema subset validated; imported packages can be used if their solver exists |
+| FR-38..FR-40, FR-43 | Implemented | Orchestrator start/pause/reset/step, events, snapshots; fixed-step independent of render rate; identical results for same seed (tested) |
+| FR-41 | Implemented | Solver modules behind a common interface; no physics engine used as a solver |
+| FR-42 | Not implemented | Rigid-body layer deferred (ADR-0015) |
+| FR-44..FR-49 | Partial | Package format defined before any authoring UI; extension points exist as TypeScript interfaces; no editor, SDK or platform expansion |
+| SR-01..SR-03, SR-05..SR-09 | Partial | Each package declares equations, assumptions, limitations, references, validation record; units in SI; numerical cases pass. No GLB asset validation, no physical validation; fidelity declarations not yet in the package schema/UI |
+| PERF-01..PERF-06 | Not measured | No target-hardware measurement; targets unchanged |
+| PERF-07 | Implemented and tested | Orchestrator frame-rate independence test (30 vs 144 fps) |
+| PERF-08 | Not started | Tracking benchmark not run |
+| OFF-01..OFF-02 | Implemented for web build | After install/build, no runtime network requests; no CDN; fonts are system fonts |
+| OFF-03..OFF-05 | Partial | JSON file import works (session-only); no downloads, pause/resume, updates |
+| OFF-06, PRIV-04, PRIV-05 | Not applicable yet | No outgoing network code; no tracking provider; becomes testable with ADR-0014 follow-up |
+| PRIV-06 | Implemented | Local storage only (IndexedDB); no account |
+| ACC-01, ACC-02, ACC-04, ACC-05, ACC-07 | Partial | No experiment requires standing; every function reachable seated with keyboard/mouse; text size/contrast/reduced-motion options and sustained-flexion checks not implemented (no tracking) |
+| PLAT-01..PLAT-06, NFR-01..NFR-07 | Partial / not verified | Runs in Chromium on Linux only (with software WebGL2). Windows/macOS, 8 GB M2, signing, SQLite and sidecars not verified or not built. Module boundaries (§ARCHITECTURE 8) and plain-language errors are implemented |

@@ -27,11 +27,35 @@ Exit criteria (from the master instruction):
 15. Phased roadmap and risk register exist.
 16. Unresolved questions and unverified assumptions listed explicitly.
 
-**Status:** documents complete; awaiting review. M0 does **not** make the project
-ready for full application development. The next milestone must be explicitly
-established after review.
+**Status:** complete. Reviewed via the owner handover of 2026-12-23, which
+authorised autonomous implementation. Pre-PR link, YAML and consistency checks
+were run before this (see DEVELOPMENT_LOG.md).
 
 **Dependencies:** none. **Critical risks:** none (documentation only).
+
+---
+
+## Implementation status (2026-12-23, v0.1.0 web build)
+
+This table records how far each milestone has progressed. Details are in
+[docs/development-plan.md](docs/development-plan.md); evidence is in
+[docs/testing/test-report.md](docs/testing/test-report.md).
+
+| Milestone | Status | Implemented | Still open |
+| --- | --- | --- | --- |
+| M0 Foundation | Done | Documents, registry, ADRs 0001-0010 | – |
+| M1 Evidence and prototypes | Partial | M1-08 subset: JSON experiment packages with validation and import/export | Hardware probes M1-01..M1-07 (no Rust, no target machines, no webcam) |
+| M2 Core infrastructure | Partial (web) | Orchestrator, Tier 0 solvers, instruments, measurement records, analysis, IndexedDB workspace store, UI shell, keyboard/mouse controls, four packages | Tauri/Rust core, SQLite, Python sidecar, .olpkg ZIP, CI |
+| M3 Interaction v1 | Partial | State machine, grasp spring-damper component, seated/standing locomotion, keyboard/mouse alternatives | Camera provider, tracking benchmark, gamepad, usability tests |
+| M4 Pilot experiment (SHM) | Partial | Complete web flow; 4 numerical reference cases pass | Usability, cross-platform and physical verification; status stays experimental |
+| M5 First release set | Partial | All four candidate experiments implemented with numerical reference cases | Validation evidence of M4 type for each; independent review |
+| M6 Packaging and release | Not started | – | Tauri installers, signing, notarization, release checklist |
+| M7 Expansion | Not started | – | – |
+
+Decisions taken for this phase: ADR-0011 (web core first), ADR-0012
+(procedural apparatus), ADR-0013 (IndexedDB store behind an interface),
+ADR-0014 (no tracking provider bundled), ADR-0015 (no physics engine yet),
+ADR-0016 (validation status rule).
 
 ---
 

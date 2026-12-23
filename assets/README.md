@@ -1,9 +1,14 @@
 # assets/
 
-Reserved for official asset sources (parametric scripts, specifications) and
-asset manifests. **No assets exist in the foundation phase.**
+No official binary assets exist yet. In v0.1.0 the apparatus meshes are
+procedural Babylon.js primitives generated in `src/scene/LabScene.ts` (ADR-0012)
+and are declared visual-only. The ray diagram texture used in the optics scene
+is drawn in code.
 
-- Pipeline: [docs/architecture/asset-pipeline.md](../docs/architecture/asset-pipeline.md)
+- Pipeline (planned): [docs/architecture/asset-pipeline.md](../docs/architecture/asset-pipeline.md)
 - Manifest format: [docs/specifications/asset-manifest.md](../docs/specifications/asset-manifest.md)
-- Finished GLB files are stored in the asset package store / Library, not
-  committed here; sources and manifests are versioned.
+- Fidelity categories: [PROJECT_BIBLE.md](../PROJECT_BIBLE.md)
+
+Finished GLB files and their manifests will be stored in this folder or in an
+asset package when the build-time pipeline exists (backlog B-07). Do not add
+unvalidated or unlicensed assets here.

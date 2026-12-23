@@ -1,6 +1,7 @@
 # Architecture (Master Document)
 
-Status: **proposed architecture** for review. Detailed designs are in
+Status: **proposed architecture** for review, with the v0.1.0 web build
+implementing a subset of it (§8). Detailed designs are in
 `docs/architecture/`. Decisions are recorded in
 [docs/decisions/](docs/decisions/) and summarised in [DECISIONS.md](DECISIONS.md).
 
@@ -140,3 +141,49 @@ Workspace UI  <--state/observations--  Orchestrator <--solver results--  Solver 
 - Exact embedded solver set for the first release – pending vertical-slice work.
 - Library hosting for the first release – pending M2 design.
 - Content licensing – pending owner decision (OQ-01).
+
+## 8. Implementation status (v0.1.0 web build, 2026-12-23)
+
+The full design in §2–§7 remains the target. The current build implements a
+subset; deviations are recorded in ADR-0011 to ADR-0016.
+
+| Layer (§3) | Where it lives now | Status |
+| --- | --- | --- |
+| Presentation | `src/App.tsx`, `src/ui/` | Implemented (React 19): experiment selector, apparatus controls, data/analysis, procedure, theory, report preview, library, controls/status panels |
+| 3D rendering | `src/scene/LabScene.ts` | Implemented (Babylon.js 9, WebGL2): lab room, procedural apparatus for four experiments, labels, displays, picking outlines, first-person camera |
+| Interaction | `src/interaction/controls.ts`, `grasp.ts`, `tracking.ts` | State machine, seated/standing locomotion, `SpringGrasp` component, `TrackingRuntime` interface and `NullTrackingRuntime`. No camera provider. `SpringGrasp` is not yet connected to the scene |
+| Orchestration | `src/core/orchestrator.ts`, `rng.ts` | Implemented in-process: fixed-step clock, command/event log, seeded readings, snapshot/restore. No JSON-RPC, timeout or cancellation protocol yet |
+| Physics interaction | – | Not implemented (ADR-0015). Manipulation changes model parameters/inputs instead |
+| Scientific models | `src/solvers/shm.ts`, `circuit.ts`, `optics.ts`, `titration.ts` | Four Tier 0 modules in TypeScript, in-process. Python and sidecar tiers not built |
+| Instrumentation | `src/core/measurement.ts`, `src/instruments/catalog.ts` | Implemented: six instrument models with calibration, seeded noise, quantisation, uncertainty budget |
+| Analysis and reporting | `src/analysis/stats.ts`, `experimentAnalysis.ts`, `export.ts`, `graphSvg.ts` | Implemented: statistics, OLS, propagation, steepest-point estimate, CSV/JSON/HTML export, SVG graphs |
+| Data | `src/storage/store.ts` | Web subset: `WorkspaceBackend` interface, IndexedDB backend, memory backend. No SQLite |
+
+Boundaries that hold in the current code:
+
+- UI components call the orchestrator, the analysis functions and the store
+  service; they never compute scientific values themselves.
+- The render loop calls `run.advance(dt)` and `scene.applyOutputs(outputs,
+  params)`. The scene never feeds values back into the solver or decides
+  scientific state.
+- Looking never selects; selection, grab and operate go through
+  `InteractionController`.
+- Every displayed or recorded measurement is produced by an instrument model
+  from the solver state; analysis results are derived from the raw records.
+- There is no network code in `src/`; the app has no external runtime requests.
+
+Boundaries that do not exist yet because their counterpart is unbuilt: the
+WebView/Rust command boundary (no Rust core), the solver sidecar protocol, the
+network-blocking layer (no tracking provider), and the physics/science
+interface.
+
+Data flow difference from §5: the user's manipulation in 3D sets solver
+parameters or inputs (initial displacement `x0`, object distance, stopcock
+opening, EMF). The solver state then drives the visuals, instruments, analysis
+and report.
+
+Dependencies added in this phase (production): `react`, `react-dom` (MIT),
+`@babylonjs/core` (Apache-2.0). Development: `vite`, `@vitejs/plugin-react`
+(MIT), `typescript` (Apache-2.0), `vitest` (MIT), `@types/*` (MIT). A Playwright
+browser was used from `/tmp` for smoke checks only; it is not a project
+dependency.
