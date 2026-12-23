@@ -2,9 +2,10 @@ import { defineConfig } from '@playwright/test';
 import process from 'node:process';
 
 /**
- * Browser smoke tests (backlog B-04). They start the Vite dev server and drive
- * the app in headless Chromium with software WebGL2 (SwiftShader), so they run
- * on a normal CI runner without a GPU.
+ * Browser smoke tests (backlog B-04). They build the app (`vite build`), serve
+ * the production files with `vite preview`, and drive the app in headless
+ * Chromium with software WebGL2 (SwiftShader), so they run on a normal CI
+ * runner without a GPU and check what actually ships.
  *
  * The tests use synthetic input for settings and for the gamepad (a standard
  * Gamepad-shaped object installed before the app scripts run). They do not
@@ -33,10 +34,11 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
   webServer: {
-    // --bypass-lock: a developer may already run another dev server for this project.
-    command: `npm run dev -- --port ${PORT} --strictPort --bypass-lock`,
+    // Test the bundle that ships: build the production files, then serve dist/ with vite preview.
+    // A server that is already running is never reused, so a dev server cannot hide a build problem.
+    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !isCI,
-    timeout: 60_000,
+    reuseExistingServer: false,
+    timeout: 120_000,
   },
 });

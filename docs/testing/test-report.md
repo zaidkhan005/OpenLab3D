@@ -140,7 +140,12 @@ suite: `tests/browser/` with configuration `playwright.config.ts`.
 
 | Command | What it does |
 | --- | --- |
-| `npm run test:e2e` | Starts the Vite dev server on port 5173 (`--strictPort --bypass-lock`) and runs the 8 tests in headless Chromium with software WebGL2 (SwiftShader) |
+| `npm run test:e2e` | Builds the production bundle (`npm run build`: typecheck + `vite build`), serves `dist/` with `vite preview` on port 5173 (`--strictPort`) and runs the 8 tests against that production build in headless Chromium with software WebGL2 (SwiftShader). An already running server is never reused, so a dev server cannot mask a build problem |
+
+Checked on 2026-12-23 after switching from the dev server to the production
+build: `npm run test:e2e` → **8 passed (1.5 min), exit 0**. The earlier dev
+server run was 8 passed (2.0 min). The tests therefore exercise the files the
+build produces, not Vite's dev transforms.
 
 Test files:
 
@@ -168,7 +173,9 @@ Each test also asserts that no console error and no page error occurred.
   2026-12-23). It ran, in order: `npm ci`, typecheck, `npm test`, build,
   Chromium install with system dependencies, and the 8 browser tests. The
   separate `pull_request` run for the same commit was still in progress when
-  this report was written.
+  this report was written. The CI workflow was not changed for the switch to
+  the production build; its browser step now builds the bundle again inside
+  Playwright and tests `dist/`.
 
 ### What these tests do not show
 

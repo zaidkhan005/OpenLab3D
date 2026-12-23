@@ -5,6 +5,45 @@ remains open. No entry claims a result that was not observed.
 
 ---
 
+## 2026-12-23 — Implementation phase, round 4 (browser tests on the production build)
+
+Trigger: owner request to run the Playwright webServer against the
+production build (`vite build` then `vite preview`) instead of the dev server.
+
+### Done
+
+- `playwright.config.ts`: webServer command is now
+  `npm run build && npm run preview -- --port 5173 --strictPort`;
+  `reuseExistingServer` is off, so a server that is already running (for
+  example a dev server) is never reused. Timeout raised to 120 s for the
+  build. Comment updated.
+- CI workflow unchanged: the separate "Production build" step stays as a
+  named gate, and Playwright builds the bundle again inside its webServer
+  step before previewing `dist/`.
+
+### Checks and observations
+
+- `npm run test:e2e` on this container (production build through `vite preview`):
+  **8 passed (1.5 min), exit 0**. Vite printed the same chunk-size warning as
+  the standalone build. No console or page errors were reported by any test.
+- Earlier dev-server run for comparison: 8 passed (2.0 min). The tests no
+  longer depend on Vite dev transforms or on `/src/...` module URLs.
+- Note: a first config draft also changed the CI list reporter options
+  (`printSteps`); this was reverted to keep the reporter unchanged.
+
+### Not done / open
+
+- Chromium-only at 1440×900 with a synthetic gamepad, as before.
+- The built bundle is still a plain web build (no Tauri shell); no target
+  hardware was used.
+
+### Next
+
+1. Check the push CI run for this commit on GitHub.
+2. GLB apparatus pipeline (B-07) or bundle-size reduction (B-18).
+
+---
+
 ## 2026-12-23 — Implementation phase, round 3 (in-repo browser tests, B-04)
 
 Trigger: owner request to move the browser smoke checks into the repo as
