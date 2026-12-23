@@ -215,7 +215,13 @@ export class ExperimentRun {
    * Take a raw measurement from an instrument model at the current simulation
    * time. Returns the reading; an over-range reading creates no record.
    */
-  measure(spec: InstrumentSpec, trueValue: number, method: MeasurementRecord['method'], notes = ''): Reading {
+  measure(
+    spec: InstrumentSpec,
+    trueValue: number,
+    method: MeasurementRecord['method'],
+    notes = '',
+    tag = '',
+  ): Reading {
     const reading = takeReading(spec, trueValue, this.rng);
     if (reading.ok) {
       const record: MeasurementRecord = {
@@ -231,6 +237,7 @@ export class ExperimentRun {
         standardUncertainty: reading.standardUncertainty,
         method,
         notes,
+        tag,
       };
       this._measurements.push(record);
       this.log('measurement.recorded', 'instrument', `${spec.name}: ${reading.displayed} ${spec.unit}`, {

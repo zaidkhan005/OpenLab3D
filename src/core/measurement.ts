@@ -71,6 +71,8 @@ export interface MeasurementRecord {
   standardUncertainty: number;
   method: 'user-read' | 'auto';
   notes: string;
+  /** Short label used to pair/group readings in analysis (e.g. "V", "I", "period"). */
+  tag: string;
 }
 
 export function combineUncertainties(standardValues: number[]): number {
