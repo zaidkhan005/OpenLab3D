@@ -79,21 +79,22 @@ and results.
 | Benchmark suite | Before milestone completion and release candidates |
 | Validation records | Before releasing an experiment |
 
-## 7. Current status (2026-12-23)
+## 7. Current status (2026-12-25)
 
 - Category 1: 136 Vitest tests in 11 files pass (`npx vitest run`); typecheck
   and production build pass. 8 Playwright browser tests in `tests/browser/`
-  pass locally against the production build (`npm run test:e2e` builds and
-  serves `dist/` with `vite preview`; 1.5 min, Chromium with software WebGL2).
-  A CI workflow (`.github/workflows/ci.yml`) runs typecheck, unit tests, build
-  and the browser tests on push and pull request; the push run on commit
-  `a674079` succeeded on GitHub (run 51424334364).
+  run in three engines against the production build (`npm run test:e2e` builds
+  and serves `dist/` with `vite preview`): Chromium headless (software
+  SwiftShader), Firefox headed under Xvfb (software Mesa llvmpipe) and WebKit
+  headless (software EGL). A CI workflow (`.github/workflows/ci.yml`) runs
+  typecheck, unit tests, build and the browser tests on push and pull request;
+  the browser step runs under `xvfb-run -a`.
 - Category 2: no target-hardware performance measurement yet.
 - Category 3: 14 numerical reference cases pass for the four Tier 0 solvers;
   all experiments stay `experimental` (ADR-0016).
 - Category 4: not performed.
-- CI gates in §6 exist as a workflow file and include the browser tests (push
-  run green on GitHub). Browser coverage is Chromium-only at 1440×900 with
-  synthetic gamepad input.
+- CI gates in §6 exist as a workflow file and include the browser tests.
+  Browser coverage is three desktop engines at 1440×900 with synthetic gamepad
+  input; no mobile engine, no physical controller, no window-resize pass.
 
 Details and limitations: [test-report.md](test-report.md).

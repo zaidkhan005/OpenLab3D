@@ -140,7 +140,7 @@ suite: `tests/browser/` with configuration `playwright.config.ts`.
 
 | Command | What it does |
 | --- | --- |
-| `npm run test:e2e` | Builds the production bundle (`npm run build`: typecheck + `vite build`), serves `dist/` with `vite preview` on port 5173 (`--strictPort`) and runs the 8 tests against that production build in headless Chromium with software WebGL2 (SwiftShader). An already running server is never reused, so a dev server cannot mask a build problem |
+| `npm run test:e2e` | Builds the production bundle (`npm run build`: typecheck + `vite build`), serves `dist/` with `vite preview` on port 5173 (`--strictPort`) and runs the 8 tests against that production build in three engines: Chromium headless (SwiftShader), Firefox headed under Xvfb (Mesa llvmpipe) and WebKit headless, all with software WebGL2. An already running server is never reused, so a dev server cannot mask a build problem |
 
 Checked on 2026-12-23 after switching from the dev server to the production
 build: `npm run test:e2e` → **8 passed (1.5 min), exit 0**. The earlier dev
@@ -181,10 +181,74 @@ Each test also asserts that no console error and no page error occurred.
   about 95 s) and pull-request run 51426372374 (20:05:29 to 20:07:07 UTC,
   about 98 s). These runs used the production build through `vite preview`.
 
+### Multi-engine addendum — 2026-12-25 (Chromium, Firefox, WebKit)
+
+`playwright.config.ts` now has three projects, one per engine, each running
+the same 8 tests at 1440×900:
+
+| Project | Browser mode | WebGL2 provider (this container) |
+| --- | --- | --- |
+| `chromium` | headless | ANGLE + SwiftShader (software) |
+| `firefox` | headed under Xvfb | Mesa llvmpipe (software) |
+| `webkit` | headless (WPE MiniBrowser) | software EGL (renderer string "Apple GPU", masked) |
+
+Why Firefox is headed: a WebGL probe on this Linux container (2×2 canvas,
+`getContext('webgl2') || getContext('webgl')`) gave **no WebGL context in
+headless Firefox**; the Babylon.js scene therefore stays empty and the gamepad
+screenshot test cannot pass. The same probe in headed Firefox under Xvfb, with
+`webgl.force-enabled`, `webgl.disabled=false`, `webgl.enable-webgl2`,
+`webgl.forbid-software=false` and Mesa llvmpipe (`LIBGL_ALWAYS_SOFTWARE=1`,
+`GALLIUM_DRIVER=llvmpipe`), returns WebGL 2.0 and renders the scene. Chromium
+headless returned WebGL 2.0 on SwiftShader and WebKit headless returned WebGL
+2.0 through software EGL. No application code changed for any engine.
+
+Results of `npm run test:e2e` on 2026-12-25 (production build, software WebGL2):
+
+| Engine | Result | Time |
+| --- | --- | --- |
+| Chromium headless | 8 passed | single-project run not repeated separately; part of the 24-test run below |
+| Firefox headed (Xvfb) | 8 passed | 2.3 min (single-project run) |
+| WebKit headless | 8 passed | 1.6 min (single-project run) |
+| All three (`npm run test:e2e`) | 24 passed | 4.9 min |
+
+Engine-specific findings:
+
+- Firefox, first three-engine run: `gamepad.spec.ts` test 2 failed at
+  `expect(whileOff.equals(before)).toBe(true)`. Cause: the side-panel scrollbar
+  fades out after the tab switch and changes the pixels without any camera
+  movement. A debug run showed the stick did **not** move the view while gamepad
+  input was off: a screenshot taken later without input was identical to
+  `whileOff`. The test now waits 1.5 s after opening the Apparatus tab before
+  taking the baseline. No assertion was weakened.
+- WebKit, before this container was completed: the browser did not start
+  (`EGL_BAD_PARAMETER` without `/usr/share/glvnd/egl_vendor.d/50_mesa.json`;
+  "No GSettings schemas") and navigation gave "WebKit encountered an internal
+  error" until the GSettings schemas were compiled. These were missing system
+  data/libraries in this container, not application failures. CI installs the
+  WebKit dependencies with `npx playwright install --with-deps` and the Mesa
+  packages listed below.
+- Chromium: unchanged flags, passes as before.
+
+How the local run was made possible (environment only, not in the repository):
+system packages downloaded as `.deb` files into `/tmp/pw/libs`, overlaid onto
+`/usr/lib/x86_64-linux-gnu`, `/usr/share` and `/usr/bin` in an unprivileged
+`unshare -rm` mount namespace (Mesa DRI drivers, `xkbcomp`, XKB data, GSettings
+schemas, fonts), `LD_LIBRARY_PATH`/`FONTCONFIG_FILE`, and Xvfb `:99` for the
+headed Firefox project. `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1` was set
+for these local runs only.
+
+CI changes: `.github/workflows/ci.yml` installs `chromium firefox webkit` with
+`--with-deps`, adds `libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0 libgl1`
+(Mesa software GL for Firefox and WebKit) and runs
+`xvfb-run -a npm run test:e2e` so the headed Firefox project has a display.
+
+**GitHub Actions result:** pending; recorded in a follow-up commit after the push.
+
 ### What these tests do not show
 
-- Only headless Chromium with software WebGL2 at 1440×900 was exercised. No
-  WebKit, Firefox, WKWebView, WebView2, Windows or macOS run.
+- Only software WebGL2 on a Linux container without a GPU was exercised, at
+  1440×900. No hardware GPU run, no WKWebView, WebView2, Windows, macOS or
+  mobile browser run.
 - The gamepad is a synthetic Gamepad-shaped object; no physical controller.
   A→select→grab, RT walking and LB/RB operating a knob are not asserted in the
   browser (mapping edges are unit tests). The view comparison is a screenshot

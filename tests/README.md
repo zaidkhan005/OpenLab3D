@@ -22,9 +22,21 @@ Results and gaps: [docs/testing/test-report.md](../docs/testing/test-report.md),
 ## Browser tests (`tests/browser/`)
 
 Playwright tests run with `npm run test:e2e` (config: `playwright.config.ts`).
-They start the Vite dev server and use headless Chromium with software WebGL2.
-Install the browser once with `npx playwright install chromium` (CI uses
-`npx playwright install --with-deps chromium`).
+They build the production bundle, serve `dist/` with `vite preview` on port
+5173 and run the tests in three browser engines, one after another at
+1440×900:
+
+| Project | Browser mode | WebGL2 in use |
+| --- | --- | --- |
+| `chromium` | headless | SwiftShader (software) |
+| `firefox` | headed (needs a display) | Mesa llvmpipe (software) |
+| `webkit` | headless (WPE MiniBrowser) | software EGL |
+
+Install the browsers once with `npx playwright install chromium firefox webkit`
+(CI uses `npx playwright install --with-deps chromium firefox webkit`).
+Headless Firefox on Linux renders no WebGL, so its project runs headed; on a
+Linux machine without a display run the suite under a virtual display:
+`xvfb-run -a npm run test:e2e` (CI does this).
 
 | File | Tests | Flow |
 | --- | --- | --- |
@@ -34,8 +46,8 @@ Install the browser once with `npx playwright install chromium` (CI uses
 | `helpers.ts` | – | Shared helpers (fake gamepad, error collector, tabs) |
 
 Results and limits: [docs/testing/test-report.md](../docs/testing/test-report.md) §9.
-The browser suite is Chromium-only and uses synthetic input; no physical
-gamepad and no target hardware were tested.
+The browser suite covers three desktop engines at 1440×900 and uses synthetic
+input; no physical gamepad, mobile browser or target hardware were tested.
 
 No fixture recordings are stored in the repository; fixtures must come from
 consenting team members, stay local, and never be uploaded.

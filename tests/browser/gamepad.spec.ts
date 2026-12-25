@@ -36,6 +36,9 @@ test('disabling gamepad input stops stick movement; enabling restores it', async
   await page.getByLabel(/Gamepad input/).uncheck();
   await expect(page.locator('.field', { hasText: 'Gamepad input' })).toContainText('Gamepad input is off.');
   await openTab(page, 'Apparatus');
+  // Let transient UI settle before the baseline: the panel scrollbar fades out in
+  // Firefox, and that alone changes the screenshot.
+  await page.waitForTimeout(1500);
 
   const before = await page.screenshot();
   await setAxis(page, 1, -1);

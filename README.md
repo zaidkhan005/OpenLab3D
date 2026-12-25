@@ -28,8 +28,12 @@ npm test           # 136 unit and validation tests (Vitest)
 npm run typecheck  # tsc --noEmit
 npm run build      # production build in dist/
 npm run preview    # serve the built dist/
-npm run test:e2e   # 8 browser tests (Playwright; first time: npx playwright install chromium)
+npm run test:e2e   # 8 browser tests in Chromium, Firefox and WebKit (Playwright; first time: npx playwright install chromium firefox webkit)
 ```
+
+Firefox runs headed in the browser tests because headless Firefox on Linux has
+no WebGL. On a Linux machine without a display, run `xvfb-run -a npm run test:e2e`
+(as CI does).
 
 The web build is the current target (ADR-0011). It runs in a browser; a packaged
 desktop application does not exist yet.
@@ -38,7 +42,7 @@ desktop application does not exist yet.
 
 | Area | State | Evidence |
 | --- | --- | --- |
-| 3D laboratory room, first-person camera, four apparatus scenes (Babylon.js, WebGL2) | Implemented; rendered in headless Chromium with software WebGL2 | `docs/testing/test-report.md` §3 |
+| 3D laboratory room, first-person camera, four apparatus scenes (Babylon.js, WebGL2) | Implemented; rendered in Chromium, Firefox and WebKit with software WebGL2 (Playwright browser tests) | `docs/testing/test-report.md` §3, §9 |
 | Keyboard and mouse controls for every function (move, look, select, grab/release, operate, walk) | Implemented and checked by scripted browser runs | same |
 | Gamepad input (standard mapping: sticks, RT trigger, A/B, LB/RB) | Mapping and edge logic unit-tested; browser run with a synthetic gamepad works; **not tested on a physical gamepad** | `tests/gamepad.test.ts`, `docs/testing/test-report.md` §8 |
 | Display settings: text size (100/115/130 %), high contrast, reduced motion; saved per browser | Implemented and checked in a browser run, including persistence after reload | same |

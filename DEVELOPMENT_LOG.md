@@ -5,6 +5,78 @@ remains open. No entry claims a result that was not observed.
 
 ---
 
+## 2026-12-25 — Implementation phase, round 5 (browser tests in Firefox and WebKit)
+
+Trigger: owner request to add Firefox and WebKit projects to the Playwright
+suite so the browser tests cover more than Chromium, keep the push CI run
+green, and note engine-specific failures honestly.
+
+### Done
+
+- `playwright.config.ts`: three projects — `chromium`, `firefox`, `webkit` —
+  each running the same 8 tests. Chromium keeps its SwiftShader launch flags
+  (headless, software WebGL2). Firefox runs **headed** with the prefs
+  `webgl.force-enabled`, `webgl.disabled=false`, `webgl.enable-webgl2`,
+  `webgl.forbid-software=false` and, in the browser process environment,
+  `LIBGL_ALWAYS_SOFTWARE=1`, `GALLIUM_DRIVER=llvmpipe`, `GDK_BACKEND=x11`,
+  `MOZ_ENABLE_WAYLAND=0`. WebKit runs headless (WPE MiniBrowser) with software
+  EGL/WebGL2.
+- `.github/workflows/ci.yml`: installs `chromium firefox webkit` with
+  `--with-deps`, adds the Mesa software GL packages (`libgl1-mesa-dri libegl1
+  libegl-mesa0 libglx-mesa0 libgl1`) and runs `xvfb-run -a npm run test:e2e`
+  so the headed Firefox project has a virtual display. Timeout stays 20 min.
+- `tests/browser/gamepad.spec.ts`: test 2 waits 1.5 s after switching to the
+  Apparatus tab before the baseline screenshot (reason below). No assertion
+  was changed or removed.
+- Docs updated: `docs/testing/test-report.md` §9, `docs/testing/test-strategy.md`
+  §7, `tests/README.md`, `TECHNICAL_DEBT.md` (TD-18, TD-31, TD-33),
+  `docs/development-plan.md` (B-04), `README.md`.
+
+### Checks and observations (this Linux container, no GPU)
+
+- WebGL probe (2×2 canvas): Chromium headless → WebGL 2.0 on SwiftShader;
+  Firefox headless → **no WebGL context**; Firefox headed under Xvfb → WebGL
+  2.0 on llvmpipe; WebKit headless → WebGL 2.0 through software EGL.
+- `npm run test:e2e` (production build, software WebGL2, 2026-12-25):
+  - three engines together: **24 passed (4.9 min), exit 0**;
+  - Firefox alone: **8 passed (2.3 min), exit 0**;
+  - WebKit alone: **8 passed (1.6 min), exit 0**.
+- Engine-specific failures found and handled:
+  - Headless Firefox on Linux has no WebGL, so the gamepad view test failed at
+    `expect(whileOn.equals(whileOff)).toBe(false)` (blank canvas in both
+    screenshots). Solved by running the Firefox project headed under Xvfb with
+    software WebGL2, not by changing the test.
+  - Firefox, first three-engine run: gamepad test 2 failed at
+    `expect(whileOff.equals(before)).toBe(true)`. A debug run showed the stick
+    did not move the view while gamepad input was off (a later idle screenshot
+    equalled `whileOff`); the side-panel scrollbar fades out after the tab
+    switch and changed the pixels. Fixed with the 1.5 s settle wait.
+  - WebKit in this container needed missing system data before it could run
+    at all: `/usr/share/glvnd/egl_vendor.d/50_mesa.json` (EGL display) and
+    compiled GSettings schemas (the network process aborted with "No GSettings
+    schemas are installed", which surfaced as `page.goto: WebKit encountered
+    an internal error`). Not application failures; CI gets them from
+    `--with-deps webkit` and the Mesa packages.
+- `npx tsc --noEmit` exit 0; `npx vitest run` **11 files, 136 tests, passed**.
+- Local runs used `/tmp/pw` (extracted `.deb` packages overlaid in an
+  unprivileged mount namespace, Xvfb :99, `LD_LIBRARY_PATH`, `FONTCONFIG_FILE`,
+  `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1`). These are container
+  environment details and are not part of the repository.
+
+### Not done / open
+
+- Software WebGL2 only (no GPU); no WKWebView, WebView2, Windows, macOS or
+  mobile browser run; still only 1440×900 and a synthetic gamepad.
+- GitHub Actions result for the three-engine workflow: pending; recorded in a
+  follow-up commit after the push.
+
+### Next
+
+1. Confirm the push CI run for the three-engine Playwright change is green.
+2. GLB apparatus pipeline (B-07) or bundle-size reduction (B-18).
+
+---
+
 ## 2026-12-23 — Implementation phase, round 4 (browser tests on the production build)
 
 Trigger: owner request to run the Playwright webServer against the

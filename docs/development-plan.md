@@ -68,7 +68,7 @@ the method, machine and date in `docs/testing/test-report.md`.
 | B-01 | Tauri 2 desktop shell around `dist/` (Rust core, commands, window, CSP) | Blocked | Needs Rust toolchain + target machines to build and test (ADR-0011) |
 | B-02 | Tracking provider (pinned MediaPipe Tasks Vision + WASM + model files, telemetry block, network test, camera flow, calibration) | Blocked | Needs webcam + target machines for verification; telemetry block must be proven by capture (ADR-0014, R-05) |
 | B-03 | CI workflow: `npm ci`, typecheck, unit tests, build, browser tests on push and pull request | Done (push run 51424334364 on commit `a674079`: success, about 91 s; PR-event run still in progress at check time) | `.github/workflows/ci.yml` |
-| B-04 | In-repo browser smoke tests (Playwright dev dependency) | Done (settings, `.olpkg` packages, gamepad; 8 tests, 1.5 min locally against the production build via `vite preview`; passed in the GitHub push CI run) | `tests/browser/`, `playwright.config.ts`, `npm run test:e2e`; Chromium only, 1440×900, synthetic gamepad |
+| B-04 | In-repo browser smoke tests (Playwright dev dependency) | Done (settings, `.olpkg` packages, gamepad; 8 tests in each of Chromium, Firefox and WebKit against the production build via `vite preview`; Firefox runs headed under Xvfb because headless Firefox on Linux has no WebGL) | `tests/browser/`, `playwright.config.ts`, `npm run test:e2e`; 1440×900, software WebGL2, synthetic gamepad |
 | B-05 | SQLite workspace backend behind `WorkspaceBackend` | Blocked | Part of B-01 |
 | B-06 | Physics prototype and integration (Havok vs Rapier, deterministic step, grasp/carry, pouring inputs) | Blocked | Needs target hardware for measurement; partial prototype possible in browser |
 | B-07 | GLB apparatus assets through a build-time pipeline + manifests | Next | Replaces procedural meshes (ADR-0012, M1-06) |
@@ -103,9 +103,11 @@ the method, machine and date in `docs/testing/test-report.md`.
 Done in the second implementation round (2026-12-23): CI file (B-03), `.olpkg`
 format and persistent import (B-08), gamepad mapping and accessibility settings
 (B-13), and OQ-01 content licence (ADR-0001 accepted). Done in the third
-round: Playwright browser tests in the repo and in CI (B-04).
+round: Playwright browser tests in the repo and in CI (B-04). Done in the
+fifth round (2026-12-25): Firefox and WebKit projects added to the browser
+suite (B-04).
 
-1. Confirm the push CI run for the production-build Playwright change is green.
+1. Confirm the push CI run for the three-engine Playwright change is green.
 2. Replace primitive apparatus with GLB assets from a build-time pipeline (B-07).
 3. Add package signing only when a key and release process exist; add the library index and downloads after OQ-10 (B-21).
 4. Reduce bundle size by deep Babylon imports and code splitting (B-18).
