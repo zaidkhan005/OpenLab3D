@@ -329,8 +329,19 @@ Local runs used `OPENLAB_E2E_PORT=5174` because a dev server was on port 5173;
 `playwright.config.ts` now reads that variable for local runs (default and CI
 stay 5173).
 
-**GitHub Actions result:** pending at the time of writing; recorded below
-after the push.
+**GitHub Actions result:** both CI runs for commit `554aaae` finished with
+conclusion **success** on attempt 1: push run 51827249300 (18:12:09 to 18:15:45
+UTC, 3.6 min; browser step 18:13:16 to 18:15:42 UTC, 2.4 min) and
+pull-request run 51827254061 (18:12:10 to 18:15:06 UTC, 3.0 min; browser step
+18:12:53 to 18:15:04 UTC, 2.2 min). Every step succeeded, including the new
+"Bundle budget and licence notices" step (`npm run check:dist`, 18:12:20 to
+18:12:20 UTC on the push run) and the three-engine browser step; the report
+upload step was skipped as expected. The job lists showed the new browser step
+passing as a whole; the job log was not read, so the per-test output and any
+use of the CI retry were not checked. The single check-run annotation on both
+runs is a warning that `actions/checkout@v4` and `actions/setup-node@v4` target
+Node.js 20 and are forced to run on Node.js 24 (a GitHub Actions deprecation
+notice, not a test result).
 
 ### What this round does not show
 

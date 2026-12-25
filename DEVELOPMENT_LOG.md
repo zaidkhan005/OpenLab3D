@@ -60,7 +60,15 @@ closes the ready (not blocked) backlog items B-18, B-19 and B-20, plus TD-25.
   point missed the mass; the screenshot showed the mass at canvas-relative
   (435, 483), and clicking there gave "Selected: mass (selected)". The test
   uses canvas-box fractions (0.435, 0.566), not absolute pixels.
-- CI result: recorded after the push (see `docs/testing/test-report.md` §10).
+- **GitHub Actions:** both CI runs for commit `554aaae` finished with
+  conclusion **success** on attempt 1: push run 51827249300 (18:12:09 to
+  18:15:45 UTC, 3.6 min; browser step 18:13:16 to 18:15:42 UTC) and
+  pull-request run 51827254061 (18:12:10 to 18:15:06 UTC; browser step 18:12:53
+  to 18:15:04 UTC). All steps succeeded, including the new bundle-budget and
+  licence-notice step and the three-engine browser step. The job log was not
+  read, so per-test output and CI retry use were not checked. The one check-run
+  annotation is a GitHub warning that `actions/checkout@v4` and
+  `actions/setup-node@v4` target the deprecated Node.js 20 runtime.
 
 ### Not done / open
 
