@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies from the lockfile
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit and validation tests
+        run: npm test
+      - name: Production build
+        run: npm run build
+      - name: Bundle budget and licence notices
+        run: npm run check:dist
+      - name: Install Playwright browsers (Chromium, Firefox, WebKit with system dependencies)
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Install software OpenGL/WebGL2 libraries (Mesa llvmpipe for Firefox and WebKit)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0 libgl1
+      - name: Browser smoke tests (settings, packages, gamepad; Chromium, Firefox, WebKit)
+        # Firefox has no WebGL in headless mode on Linux, so its project runs headed under a virtual display.
+        run: xvfb-run -a npm run test:e2e
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

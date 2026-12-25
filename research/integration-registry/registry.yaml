@@ -1,0 +1,1022 @@
+# OpenLab 3D Integration Registry
+# Research snapshot: 2026-12-23. Desk research only.
+# Status values: Discovered | Evaluating | Accepted | Integrated | Rejected | Retired
+# No entry is Accepted or Integrated in the foundation phase.
+# "platforms" summarises what was verified from sources; "not verified" means unknown.
+schema: 1
+updated: "2026-12-23"
+
+entries:
+  # ---------------- Desktop shell, UI, rendering, physics ----------------
+  - name: Tauri 2
+    category: desktop-shell
+    repo: https://github.com/tauri-apps/tauri
+    docs: https://v2.tauri.app/
+    version_seen: "2.13.1 (2026-12-12)"
+    licence: "MIT OR Apache-2.0"
+    platforms: "macOS 10.15+ (WKWebView); Windows 7+ dev prerequisites (WebView2 preinstalled on Win11 and Win10>=1803); linux WebKitGTK"
+    offline: true
+    runtime: "Rust core + OS webview; WebView2 offline installer ~127 MB optional"
+    integration: "Core shell; proposed (ADR-0002)"
+    maintenance: "Active"
+    limitations: "WebView behaviour varies by OS; no WebGPU baseline on macOS WKWebView; notarization needs Apple Developer account"
+    evaluation: "Best size/memory fit for 8 GB M2 and sidecar model; needs M1-01 probe"
+    status: Evaluating
+
+  - name: React + TypeScript + Vite
+    category: desktop-shell
+    repo: https://github.com/facebook/react ; https://github.com/vitejs/vite
+    docs: https://v2.tauri.app/start/frontend/
+    version_seen: "not pinned"
+    licence: "MIT (React, Vite); Apache-2.0 (TypeScript)"
+    platforms: "all (web UI)"
+    offline: true
+    runtime: "Bundled into app"
+    integration: "Frontend UI; proposed"
+    maintenance: "Active"
+    limitations: "n/a"
+    evaluation: "Recommended by Tauri docs (Vite) for SPA frontends"
+    status: Evaluating
+
+  - name: Babylon.js
+    category: rendering
+    repo: https://github.com/BabylonJS/Babylon.js
+    docs: https://doc.babylonjs.com/
+    version_seen: "9.40.0"
+    licence: "Apache-2.0"
+    platforms: "Browser/WebView (WebGL2; WebGPU where available)"
+    offline: true
+    runtime: "npm ES modules; tree-shakable"
+    integration: "3D engine; proposed (ADR-0003)"
+    maintenance: "Active"
+    limitations: "No WebGPU in WKWebView baseline; scene performance on M2 unmeasured"
+    evaluation: "Integrated PBR, glTF, GUI, physics V2; preferred over Three.js for higher-level features"
+    status: Evaluating
+
+  - name: Three.js
+    category: rendering
+    repo: https://github.com/mrdoob/three.js
+    docs: https://threejs.org/docs/
+    version_seen: "r186 (0.186.0)"
+    licence: "MIT"
+    platforms: "Browser/WebView"
+    offline: true
+    runtime: "npm; GLTFLoader addon"
+    integration: "Alternative engine"
+    maintenance: "Active"
+    limitations: "WebGPURenderer documented experimental; physics/GUI external"
+    evaluation: "Credible fallback; lower level than Babylon"
+    status: Evaluating
+
+  - name: Godot 4 (web export)
+    category: rendering
+    repo: https://github.com/godotengine/godot
+    docs: https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html
+    version_seen: "4.x stable"
+    licence: "MIT"
+    platforms: "Web export: WebGL2 Compatibility renderer; threads require COOP/COEP"
+    offline: true
+    runtime: "WASM engine embedded in webview"
+    integration: "Alternative architecture"
+    maintenance: "Active"
+    limitations: "No WebGPU on web; engine-in-webview complexity; empty/unknown export size"
+    evaluation: "Not chosen for webview architecture"
+    status: Rejected
+
+  - name: Havok (Babylon Physics V2)
+    category: physics
+    repo: https://github.com/BabylonJS/havok
+    docs: https://doc.babylonjs.com/features/featuresDeepDive/physics/havokPlugin
+    version_seen: "not pinned"
+    licence: "MIT (per Babylon docs)"
+    platforms: "Browser WASM with SIMD"
+    offline: true
+    runtime: "WASM plugin"
+    integration: "Physics candidate; prototype M1-05"
+    maintenance: "Active"
+    limitations: "No determinism guarantee found in docs"
+    evaluation: "Easiest Babylon integration; determinism unverified"
+    status: Evaluating
+
+  - name: Rapier
+    category: physics
+    repo: https://github.com/dimforge/rapier
+    docs: https://rapier.rs/docs/user_guides/javascript/getting_started_js
+    version_seen: "not pinned"
+    licence: "Apache-2.0"
+    platforms: "Browser WASM (npm); desktop"
+    offline: true
+    runtime: "WASM package"
+    integration: "Physics candidate; adapter for Babylon if chosen"
+    maintenance: "Active"
+    limitations: "Not a built-in Babylon V2 plugin; cross-OS determinism must be tested"
+    evaluation: "Documented JS/WASM determinism with fixed step; strong candidate"
+    status: Evaluating
+
+  - name: Jolt
+    category: physics
+    repo: https://github.com/jrouwe/JoltPhysics
+    docs: https://github.com/jrouwe/JoltPhysics
+    version_seen: "not verified"
+    licence: "MIT"
+    platforms: "C++ core; browser WASM distribution not verified"
+    offline: true
+    runtime: "Native/WASM (unverified)"
+    integration: "Not planned"
+    maintenance: "Active"
+    limitations: "Browser packaging unverified"
+    evaluation: "Not needed unless Havok and Rapier both fail"
+    status: Discovered
+
+  - name: Ammo.js
+    category: physics
+    repo: https://github.com/kripken/ammo.js
+    docs: https://github.com/kripken/ammo.js
+    version_seen: "not pinned"
+    licence: "zlib"
+    platforms: "Browser WASM"
+    offline: true
+    runtime: "JS/WASM"
+    integration: "Legacy Babylon V1"
+    maintenance: "Low activity"
+    limitations: "Legacy path; determinism not documented"
+    evaluation: "Not chosen"
+    status: Rejected
+
+  - name: cannon-es
+    category: physics
+    repo: https://github.com/pmndrs/cannon-es
+    docs: https://github.com/pmndrs/cannon-es
+    version_seen: "not pinned"
+    licence: "MIT"
+    platforms: "Browser JS"
+    offline: true
+    runtime: "Pure JS"
+    integration: "Legacy Babylon V1 / Three.js"
+    maintenance: "Light"
+    limitations: "Weak constraints for complex apparatus; no cross-platform determinism evidence"
+    evaluation: "Not chosen"
+    status: Rejected
+
+  # ---------------- Tracking ----------------
+  - name: MediaPipe Tasks Vision (@mediapipe/tasks-vision)
+    category: tracking
+    repo: https://github.com/google-ai-edge/mediapipe
+    docs: https://developers.google.com/edge/mediapipe/solutions/setup_web
+    version_seen: "1.2.3 (npm, 2026-12)"
+    licence: "Apache-2.0 (code, npm, models per maintainer statements; per-artifact model cards to check)"
+    platforms: "Browser WASM (CPU/WebGL GPU delegate); Python; C++; macOS Metal for some native tasks"
+    offline: true
+    runtime: "Bundled WASM + .task models (sizes ~3.6-9 MB third-party estimate)"
+    integration: "Leading candidate behind TrackingRuntime interface; runtime path TBD"
+    maintenance: "Active"
+    limitations: "1.x sends usage telemetry to odml.pa.googleapis.com every 60 s with no opt-out; npm tarballs lacked LICENSE/NOTICE; no M2 performance data"
+    evaluation: "Only candidate covering face+hands+pose in one permissive stack; telemetry must be blocked and verified"
+    status: Evaluating
+
+  - name: OpenPose
+    category: tracking
+    repo: https://github.com/CMU-Perceptual-Computing-Lab/openpose
+    docs: https://github.com/CMU-Perceptual-Computing-Lab/openpose
+    version_seen: "n/a"
+    licence: "Non-commercial research licence (models too)"
+    platforms: "C++/Python"
+    offline: true
+    runtime: "native"
+    integration: "none"
+    maintenance: "Research project"
+    limitations: "Commercial use requires separate licence"
+    evaluation: "Incompatible with open distribution"
+    status: Rejected
+
+  - name: Ultralytics YOLO-Pose
+    category: tracking
+    repo: https://github.com/ultralytics/ultralytics
+    docs: https://docs.ultralytics.com/tasks/pose
+    version_seen: "n/a"
+    licence: "AGPL-3.0 or paid Enterprise"
+    platforms: "Various"
+    offline: true
+    runtime: "native/browser exports"
+    integration: "none"
+    maintenance: "Active"
+    limitations: "AGPL obligations; exported models inherit terms"
+    evaluation: "Rejected for distribution"
+    status: Rejected
+
+  - name: MMPose / RTMPose
+    category: tracking
+    repo: https://github.com/open-mmlab/mmpose
+    docs: https://mmpose.readthedocs.io/en/latest/user_guides/how_to_deploy.html
+    version_seen: "not pinned"
+    licence: "Apache-2.0 code; per-algorithm licence table; checkpoints per artifact"
+    platforms: "Python; ONNX Runtime export documented"
+    offline: true
+    runtime: "Python/ONNX (heavy)"
+    integration: "Alternative for body pose"
+    maintenance: "Active"
+    limitations: "Runtime not needed if MediaPipe pose suffices"
+    evaluation: "Backup for pose accuracy"
+    status: Discovered
+
+  - name: TensorFlow.js MoveNet
+    category: tracking
+    repo: https://github.com/tensorflow/tfjs-models
+    docs: https://storage.googleapis.com/movenet/MoveNet.SinglePose%20Model%20Card.pdf
+    version_seen: "not pinned"
+    licence: "Apache-2.0 (model card)"
+    platforms: "Browser (TF.js, WebGL)"
+    offline: true
+    runtime: "TF.js runtime in browser"
+    integration: "Alternative for body pose"
+    maintenance: "Active"
+    limitations: "2D keypoints only; adds TF.js runtime size"
+    evaluation: "Backup"
+    status: Discovered
+
+  - name: ONNX Runtime Web
+    category: tracking
+    repo: https://github.com/microsoft/onnxruntime
+    docs: https://onnxruntime.ai/docs/get-started/with-javascript/web.html
+    version_seen: "not pinned"
+    licence: "MIT"
+    platforms: "Browser WASM/WebGL/WebGPU backends"
+    offline: true
+    runtime: "WASM runtime"
+    integration: "Possible runtime for exported pose models"
+    maintenance: "Active"
+    limitations: "Backend operator coverage differs"
+    evaluation: "Keep as fallback runtime"
+    status: Discovered
+
+  - name: OpenCV
+    category: tracking
+    repo: https://github.com/opencv/opencv
+    docs: https://docs.opencv.org/4.13.0/d5/d1f/calib3d_solvePnP.html
+    version_seen: "4.x"
+    licence: "Apache-2.0"
+    platforms: "Native (macOS/Windows); not for webview JS"
+    offline: true
+    runtime: "native"
+    integration: "Optional helper for solvePnP head pose (native sidecar)"
+    maintenance: "Active"
+    limitations: "No webview JS path; needs camera calibration"
+    evaluation: "Helper only"
+    status: Discovered
+
+  # ---------------- Scientific solvers ----------------
+  - name: RDKit
+    category: chemistry
+    repo: https://github.com/rdkit/rdkit
+    docs: https://www.rdkit.org/docs/Install.html
+    version_seen: "2026.09.3"
+    licence: "BSD-3-Clause"
+    platforms: "C++/Python; macOS arm64/x64 + Windows via conda-forge (artifacts to verify); JS wrappers for parts"
+    offline: true
+    runtime: "Native library + dependencies"
+    integration: "Tier 1 candidate + build-time molecule generation"
+    maintenance: "Active"
+    limitations: "Not a general mesh exporter"
+    evaluation: "Strong permissive cheminformatics option"
+    status: Evaluating
+
+  - name: Open Babel
+    category: chemistry
+    repo: https://github.com/openbabel/openbabel
+    docs: http://openbabel.org/docs/Installation/install.html
+    version_seen: "3.2.1"
+    licence: "GPL-2.0"
+    platforms: "C++ CLI + Python; Windows/macOS binaries (arm64 not verified)"
+    offline: true
+    runtime: "Native executable + data"
+    integration: "Tier 2 sidecar only"
+    maintenance: "Active"
+    limitations: "GPL; sidecar boundary required"
+    evaluation: "Useful only if RDKit insufficient"
+    status: Evaluating
+
+  - name: OpenMM
+    category: chemistry
+    repo: https://github.com/openmm/openmm
+    docs: https://github.com/openmm/openmm
+    version_seen: "8.6.1"
+    licence: "MIT/LGPL mixed per component"
+    platforms: "conda-forge: Windows x64, macOS x64/arm64"
+    offline: true
+    runtime: "Native library + platform plugins"
+    integration: "Tier 2 sidecar"
+    maintenance: "Active"
+    limitations: "Not needed for first release"
+    evaluation: "Molecular dynamics; later"
+    status: Discovered
+
+  - name: GROMACS
+    category: chemistry
+    repo: https://github.com/conda-forge/gromacs-feedstock
+    docs: https://www.gromacs.org/
+    version_seen: "2026.3 (conda-forge)"
+    licence: "LGPL-2.1-or-later"
+    platforms: "conda-forge: macOS Intel/Apple Silicon; no Windows conda package seen"
+    offline: true
+    runtime: "Compiled suite"
+    integration: "Tier 2 sidecar"
+    maintenance: "Active"
+    limitations: "Windows gap; large"
+    evaluation: "Not for first release"
+    status: Discovered
+
+  - name: LAMMPS
+    category: chemistry
+    repo: https://github.com/lammps/lammps
+    docs: https://docs.lammps.org/Intro_opensource.html
+    version_seen: "stable 30Sep2026"
+    licence: "GPL-2.0"
+    platforms: "Official Windows x64 and macOS multi-arch installers; conda macOS/Linux"
+    offline: true
+    runtime: "Native executable/library"
+    integration: "Tier 2 sidecar"
+    maintenance: "Active"
+    limitations: "GPL; large"
+    evaluation: "Later, optional"
+    status: Discovered
+
+  - name: Psi4
+    category: chemistry
+    repo: https://github.com/psi4/psi4
+    docs: https://psicode.org/
+    version_seen: "v1.11"
+    licence: "LGPL-3.0"
+    platforms: "conda-forge primary; Windows/arm64 artifacts not verified"
+    offline: true
+    runtime: "Native quantum chemistry stack"
+    integration: "Tier 2 sidecar"
+    maintenance: "Active"
+    limitations: "Platform coverage unverified"
+    evaluation: "Later"
+    status: Discovered
+
+  - name: Cantera
+    category: chemistry
+    repo: https://github.com/Cantera/cantera
+    docs: https://github.com/Cantera/cantera/blob/main/doc/sphinx/install/conda.md
+    version_seen: "not verified"
+    licence: "BSD-3-Clause"
+    platforms: "conda-forge: Windows x64, macOS arm64 (Intel macOS not in cited list)"
+    offline: true
+    runtime: "Native library + Python"
+    integration: "Tier 1/2 candidate for kinetics"
+    maintenance: "Active"
+    limitations: "needs conda packaging path in shipped runtime"
+    evaluation: "Good licence; needed only for kinetics/combustion experiments"
+    status: Evaluating
+
+  - name: Atomic Simulation Environment (ASE)
+    category: chemistry
+    repo: https://gitlab.com/ase/ase
+    docs: https://docs.ase-lib.org/development/licenseinfo.html
+    version_seen: "3.30.0"
+    licence: "LGPL-3.0"
+    platforms: "Python; needs NumPy/SciPy/Matplotlib"
+    offline: true
+    runtime: "Pure Python orchestration"
+    integration: "Tier 1 with calculator backend"
+    maintenance: "Active"
+    limitations: "Needs separate solver calculator"
+    evaluation: "Optional"
+    status: Discovered
+
+  - name: FEniCSx / DOLFINx
+    category: engineering
+    repo: https://github.com/FEniCS/dolfinx
+    docs: https://github.com/FEniCS/dolfinx
+    version_seen: "0.12.0"
+    licence: "LGPL-3.0"
+    platforms: "conda Linux/macOS; Windows wheels experimental (no PETSc; WSL2 guidance)"
+    offline: true
+    runtime: "Native + MPI/PETSc"
+    integration: "Tier 2 sidecar (advanced)"
+    maintenance: "Active"
+    limitations: "Windows packaging hard"
+    evaluation: "Later; optional sidecar"
+    status: Discovered
+
+  - name: Elmer FEM
+    category: engineering
+    repo: https://github.com/ElmerCSC/elmerfem
+    docs: https://github.com/ElmerCSC/elmerfem/blob/devel/license_texts/ElmerLicensePolicy.md
+    version_seen: "not verified"
+    licence: "mixed GPL-2.0/LGPL-2.1 per policy"
+    platforms: "not verified"
+    offline: true
+    runtime: "Native suite"
+    integration: "Tier 2 sidecar"
+    maintenance: "Active repo"
+    limitations: "Platform binaries unverified"
+    evaluation: "Not for first release"
+    status: Discovered
+
+  - name: CalculiX
+    category: engineering
+    repo: https://github.com/Dhondtguido/CalculiX
+    docs: http://www.calculix.de/
+    version_seen: "2.24 (conda-forge)"
+    licence: "GPL-2.0"
+    platforms: "conda-forge available; arch matrix not verified"
+    offline: true
+    runtime: "Native FE executable"
+    integration: "Tier 2 sidecar"
+    maintenance: "Active"
+    limitations: "GPL"
+    evaluation: "Later"
+    status: Discovered
+
+  - name: OpenFOAM (OpenCFD distribution)
+    category: engineering
+    repo: https://gitlab.com/openfoam/core/openfoam
+    docs: http://www.openfoam.com/current-release
+    version_seen: "v2612"
+    licence: "GPL-3.0"
+    platforms: "Linux-centric; macOS/Windows via container"
+    offline: true
+    runtime: "Very large toolchain"
+    integration: "Not for bundled distribution"
+    maintenance: "Active"
+    limitations: "Not practical as native sidecar on targets"
+    evaluation: "Out of scope for first release"
+    status: Rejected
+
+  - name: Gmsh
+    category: engineering
+    repo: https://gitlab.onelab.info/gmsh/gmsh
+    docs: https://www.gmsh.info/
+    version_seen: "5.0.0"
+    licence: "GPL-2.0-or-later with linking exception"
+    platforms: "Official Windows, macOS Intel, macOS ARM"
+    offline: true
+    runtime: "Native app/SDK + API bindings"
+    integration: "Build-time meshing + Tier 2 sidecar candidate"
+    maintenance: "Active"
+    limitations: "GPL/licence notices; large for some uses"
+    evaluation: "Practical cross-platform native tool"
+    status: Evaluating
+
+  - name: ngspice
+    category: engineering
+    repo: https://github.com/ngspice/ngspice
+    docs: https://ngspice.sourceforge.io/docs.html
+    version_seen: "47 (2026-08-11)"
+    licence: "BSD-3-Clause (exceptions: KLU LGPL-2, osdi MPL-2.0, tclspice LGPL-2, xspice/icm/table GPL-2+)"
+    platforms: "Official Windows binaries; macOS via Homebrew; arm64 build unverified"
+    offline: true
+    runtime: "Native executable"
+    integration: "Tier 2 sidecar (evaluated for circuits)"
+    maintenance: "Active"
+    limitations: "Core circuits solved in Tier 0; ngspice for advanced/transient"
+    evaluation: "Good licence; sidecar adapter needed"
+    status: Evaluating
+
+  - name: Xyce
+    category: engineering
+    repo: https://github.com/Xyce/Xyce
+    docs: https://xyce.sandia.gov/downloads
+    version_seen: "7.10"
+    licence: "GPL-3.0"
+    platforms: "Win/Mac installers reported; arch not verified"
+    offline: true
+    runtime: "Native simulator"
+    integration: "Tier 2 sidecar"
+    maintenance: "Active"
+    limitations: "GPL; platform detail unverified"
+    evaluation: "Not needed if ngspice suffices"
+    status: Discovered
+
+  - name: Project Chrono
+    category: engineering
+    repo: https://github.com/projectchrono/chrono
+    docs: https://www.projectchrono.org/download
+    version_seen: "not verified"
+    licence: "BSD-3-Clause"
+    platforms: "Win64 prebuilt; PyChrono via conda; macOS arm64 not verified"
+    offline: true
+    runtime: "Native modular libraries"
+    integration: "Tier 2 sidecar (multibody dynamics)"
+    maintenance: "Active"
+    limitations: "macOS arm64 unverified"
+    evaluation: "Later for mechanism experiments"
+    status: Discovered
+
+  # ---------------- Biology ----------------
+  - name: COPASI
+    category: biology
+    repo: https://github.com/copasi/COPASI
+    docs: https://copasi.org/Download/
+    version_seen: "4.45+"
+    licence: "Artistic-2.0 (noted LGPL SOBOL component)"
+    platforms: "Official Windows and macOS arm/Intel installers"
+    offline: true
+    runtime: "Standalone C++ engine/app"
+    integration: "Tier 2 sidecar candidate"
+    maintenance: "Active"
+    limitations: "Needs sidecar adapter; notices for LGPL component"
+    evaluation: "Good licence/platform coverage; later"
+    status: Evaluating
+
+  - name: COBRApy
+    category: biology
+    repo: https://github.com/opencobra/cobrapy
+    docs: https://opencobra.github.io/cobrapy/
+    version_seen: "0.32.x"
+    licence: "reported dual GPL/LGPL v2+ (not independently verified)"
+    platforms: "Python; wheel tags not verified"
+    offline: true
+    runtime: "Python + optimisation solver"
+    integration: "Under investigation"
+    maintenance: "Active"
+    limitations: "Licence text and solver dependency need review"
+    evaluation: "Hold until verified"
+    status: Discovered
+
+  - name: Biopython
+    category: biology
+    repo: https://github.com/biopython/biopython
+    docs: https://biopython.org/wiki/Download
+    version_seen: "current"
+    licence: "Biopython License Agreement (BSD-3-like, dual for some files)"
+    platforms: "Wheels incl. Windows x64 and macOS arm64"
+    offline: true
+    runtime: "Python package"
+    integration: "Tier 1 candidate"
+    maintenance: "Active"
+    limitations: "Modest"
+    evaluation: "Easy to include for biology content"
+    status: Evaluating
+
+  - name: NEURON (simulation)
+    category: biology
+    repo: https://github.com/neuronsimulator/nrn
+    docs: https://www.neuronsimulator.org/en/latest/install/install_instructions.html
+    version_seen: "current"
+    licence: "Unclear: PyPI lists Other/Proprietary; exact terms not verified"
+    platforms: "Windows wheels (Python 3.11+), macOS arm64 wheels"
+    offline: true
+    runtime: "Native extension"
+    integration: "Blocked pending licence verification"
+    maintenance: "Active"
+    limitations: "Licence unclear (OQ-11)"
+    evaluation: "Do not ship until verified"
+    status: Discovered
+
+  - name: Brian2
+    category: biology
+    repo: https://github.com/brian-team/brian2
+    docs: https://brian2.readthedocs.io/
+    version_seen: "current"
+    licence: "CeCILL-2.1"
+    platforms: "Python; generated C++ code needs compiler per platform"
+    offline: true
+    runtime: "Python + C++ generation"
+    integration: "Tier 1/2"
+    maintenance: "Active"
+    limitations: "Compiler dependency complicates packaging"
+    evaluation: "Later"
+    status: Discovered
+
+  - name: CellProfiler
+    category: biology
+    repo: https://github.com/CellProfiler/CellProfiler
+    docs: https://cellprofiler.org/
+    version_seen: "4.2.9 stable / active dev"
+    licence: "BSD-3-Clause"
+    platforms: "Official Windows and macOS Intel builds; native arm64 not established"
+    offline: true
+    runtime: "Large image-analysis stack (hundreds of MB)"
+    integration: "Deferred Tier 2"
+    maintenance: "Active"
+    limitations: "Heavy; arm64 packaging uncertain"
+    evaluation: "Not for first release"
+    status: Discovered
+
+  - name: napari
+    category: biology
+    repo: https://github.com/napari/napari
+    docs: https://napari.org/dev/tutorials/fundamentals/installation.html
+    version_seen: "current"
+    licence: "BSD-3-Clause (reported; licence file not fetched)"
+    platforms: "Python bundles Win x64, macOS arm64/Intel"
+    offline: true
+    runtime: "GUI stack (Qt, vispy)"
+    integration: "Deferred"
+    maintenance: "Active"
+    limitations: "Heavy GUI stack; verify licence file"
+    evaluation: "Not for first release"
+    status: Discovered
+
+  # ---------------- Mathematics, numerics, analysis ----------------
+  - name: SymPy
+    category: math
+    repo: https://github.com/sympy/sympy
+    docs: https://docs.sympy.org/dev/install.html
+    version_seen: "current"
+    licence: "BSD-3-Clause"
+    platforms: "Pure Python"
+    offline: true
+    runtime: "small"
+    integration: "Tier 1"
+    maintenance: "Active"
+    limitations: "Memory growth on large symbolic expressions"
+    evaluation: "Include in Python tier"
+    status: Evaluating
+
+  - name: NumPy
+    category: math
+    repo: https://github.com/numpy/numpy
+    docs: https://pypi.org/project/numpy/
+    version_seen: "current"
+    licence: "BSD-3-Clause (bundled OpenBLAS notice)"
+    platforms: "Wheels: Windows x64, macOS arm64/x64"
+    offline: true
+    runtime: "native numerical stack"
+    integration: "Tier 1"
+    maintenance: "Active"
+    limitations: "wheels bundle components with own licences"
+    evaluation: "Include in Python tier"
+    status: Evaluating
+
+  - name: SciPy
+    category: math
+    repo: https://github.com/scipy/scipy
+    docs: https://pypi.org/project/scipy/
+    version_seen: "current"
+    licence: "BSD-3-Clause"
+    platforms: "Wheels: Windows, macOS arm64/x64"
+    offline: true
+    runtime: "native numerical stack"
+    integration: "Tier 1"
+    maintenance: "Active"
+    limitations: "large wheel"
+    evaluation: "Include in Python tier"
+    status: Evaluating
+
+  - name: Matplotlib
+    category: analysis
+    repo: https://github.com/matplotlib/matplotlib
+    docs: https://matplotlib.org/stable/install
+    version_seen: "current"
+    licence: "PSF-based / BSD-compatible"
+    platforms: "Wheels incl. macOS arm64, Windows"
+    offline: true
+    runtime: "native extension + fonts"
+    integration: "Tier 1 (report plots)"
+    maintenance: "Active"
+    limitations: "optional if Plotly.js used for graphs"
+    evaluation: "Optional"
+    status: Evaluating
+
+  - name: Plotly.js
+    category: analysis
+    repo: https://github.com/plotly/plotly.js
+    docs: https://plotly.com/javascript/
+    version_seen: "current"
+    licence: "MIT"
+    platforms: "Browser JS"
+    offline: true
+    runtime: "bundled JS"
+    integration: "Frontend graphs"
+    maintenance: "Active"
+    limitations: "bundle locally; no CDN"
+    evaluation: "Good candidate for graphs"
+    status: Evaluating
+
+  - name: Plotly.py
+    category: analysis
+    repo: https://github.com/plotly/plotly.py
+    docs: https://plotly.com/python/
+    version_seen: "current"
+    licence: "MIT"
+    platforms: "Pure Python"
+    offline: true
+    runtime: "small"
+    integration: "Tier 1 (optional)"
+    maintenance: "Active"
+    limitations: "needs Plotly.js bundled for offline HTML"
+    evaluation: "Optional"
+    status: Discovered
+
+  - name: SageMath
+    category: math
+    repo: https://github.com/sagemath/sage
+    docs: https://doc.sagemath.org/html/en/installation/conda.html
+    version_seen: "current"
+    licence: "GPL-2.0-or-later"
+    platforms: "No supported Windows binary; conda macOS Intel/Apple Silicon"
+    offline: true
+    runtime: "Very large system"
+    integration: "Not bundled"
+    maintenance: "Active"
+    limitations: "Size and Windows gap"
+    evaluation: "Rejected for bundling"
+    status: Rejected
+
+  - name: uncertainties
+    category: analysis
+    repo: https://github.com/lmfit/uncertainties
+    docs: https://uncertainties.readthedocs.io/en/latest/install.html
+    version_seen: "2025 release"
+    licence: "Revised BSD (BSD-3)"
+    platforms: "Pure Python"
+    offline: true
+    runtime: "small"
+    integration: "Tier 1"
+    maintenance: "Active (lmfit org)"
+    limitations: "none known"
+    evaluation: "Include"
+    status: Evaluating
+
+  - name: LMFit
+    category: analysis
+    repo: https://github.com/lmfit/lmfit-py
+    docs: https://lmfit.github.io/lmfit-py/installation.html
+    version_seen: "current"
+    licence: "BSD-3-Clause"
+    platforms: "Python (NumPy/SciPy dependent)"
+    offline: true
+    runtime: "small"
+    integration: "Tier 1"
+    maintenance: "Active"
+    limitations: "none known"
+    evaluation: "Include for fitting"
+    status: Evaluating
+
+  # ---------------- Storage ----------------
+  - name: SQLite
+    category: storage
+    repo: https://www.sqlite.org/
+    docs: https://www.sqlite.org/copyright.html
+    version_seen: "current"
+    licence: "Public domain"
+    platforms: "All (native; Python stdlib sqlite3)"
+    offline: true
+    runtime: "embedded library"
+    integration: "Primary workspace store (proposed)"
+    maintenance: "Active"
+    limitations: "Analytical queries over huge datasets slower"
+    evaluation: "Best fit for local records"
+    status: Evaluating
+
+  - name: DuckDB
+    category: storage
+    repo: https://github.com/duckdb/duckdb
+    docs: https://duckdb.org/docs/current/operations_manual/installing_duckdb/requirements
+    version_seen: "current"
+    licence: "MIT"
+    platforms: "Official Windows x64, macOS x64/arm64; Python wheels"
+    offline: true
+    runtime: "embedded analytical DB"
+    integration: "Optional analytical store later"
+    maintenance: "Active"
+    limitations: "Not needed for initial scope"
+    evaluation: "Defer (NFR-03)"
+    status: Discovered
+
+  # ---------------- Python embedding ----------------
+  - name: python-build-standalone
+    category: runtime
+    repo: https://github.com/astral-sh/python-build-standalone
+    docs: https://docs.astral.sh/python-build-standalone/running/
+    version_seen: "current"
+    licence: "MPL-2.0"
+    platforms: "Windows, macOS (multiple architectures)"
+    offline: true
+    runtime: "CPython distribution"
+    integration: "Base of bundled Tier 1 runtime"
+    maintenance: "Active"
+    limitations: "Archive sizes not verified; bundled dependency licences to audit"
+    evaluation: "Practical embedded Python base"
+    status: Evaluating
+
+  - name: uv
+    category: runtime
+    repo: https://github.com/astral-sh/uv
+    docs: https://docs.astral.sh/uv/concepts/python-versions/
+    version_seen: "current"
+    licence: "MIT OR Apache-2.0"
+    platforms: "build tool"
+    offline: false
+    runtime: "build-time only"
+    integration: "Locking/pinning build environment"
+    maintenance: "Active"
+    limitations: "Not shipped as runtime dependency"
+    evaluation: "Use at build time"
+    status: Evaluating
+
+  - name: PyO3
+    category: runtime
+    repo: https://github.com/PyO3/pyo3
+    docs: https://pyo3.rs/main/building-and-distribution
+    version_seen: "current"
+    licence: "MIT OR Apache-2.0"
+    platforms: "Rust binding"
+    offline: true
+    runtime: "embedding library"
+    integration: "Optional Rust<->Python embedding"
+    maintenance: "Active"
+    limitations: "Still requires Python runtime distribution"
+    evaluation: "Not needed if sidecar protocol suffices"
+    status: Discovered
+
+  - name: PyInstaller
+    category: runtime
+    repo: https://github.com/pyinstaller/pyinstaller
+    docs: https://pyinstaller.org/
+    version_seen: "current"
+    licence: "GPL with bootloader exception"
+    platforms: "Windows, macOS, Linux"
+    offline: true
+    runtime: "freezing tool"
+    integration: "Alternative to raw python-build-standalone"
+    maintenance: "Active"
+    limitations: "GPL exception must be kept in notices; per-platform builds"
+    evaluation: "Keep as option"
+    status: Discovered
+
+  # ---------------- Asset tools ----------------
+  - name: Manifold
+    category: asset-tool
+    repo: https://github.com/elalish/manifold
+    docs: https://github.com/elalish/manifold/blob/master/bindings/wasm/manifold-cad/README.md
+    version_seen: "current"
+    licence: "Apache-2.0"
+    platforms: "Node WASM CLI -> GLB/3MF"
+    offline: true
+    runtime: "build-time"
+    integration: "Build-time mesh booleans/CLI"
+    maintenance: "Active"
+    limitations: "Mesh-based, not full CAD constraints"
+    evaluation: "Candidate for build pipeline"
+    status: Evaluating
+
+  - name: JSCAD (OpenJSCAD)
+    category: asset-tool
+    repo: https://github.com/jscad/OpenJSCAD.org
+    docs: https://github.com/jscad/OpenJSCAD.org/blob/master/packages/cli/README.md
+    version_seen: "current"
+    licence: "MIT"
+    platforms: "Node CLI"
+    offline: true
+    runtime: "build-time"
+    integration: "Build-time parametric solids"
+    maintenance: "Active"
+    limitations: "Less CAD-like than OCCT approach"
+    evaluation: "Candidate"
+    status: Evaluating
+
+  - name: Replicad
+    category: asset-tool
+    repo: https://github.com/sgenoud/replicad
+    docs: https://github.com/sgenoud/replicad/blob/main/packages/replicad-cli/README.md
+    version_seen: "current"
+    licence: "MIT"
+    platforms: "Node CLI (OCCT WASM)"
+    offline: true
+    runtime: "build-time"
+    integration: "Build-time scripted CAD -> STL/STEP"
+    maintenance: "Active"
+    limitations: "Runtime platform matrix not verified"
+    evaluation: "Leading candidate for dimensioned apparatus"
+    status: Evaluating
+
+  - name: OpenSCAD
+    category: asset-tool
+    repo: https://github.com/openscad/openscad
+    docs: https://openscad.org/downloads.html
+    version_seen: "stable; Apple Silicon stable availability unverified"
+    licence: "GPL-2.0"
+    platforms: "Windows, macOS"
+    offline: true
+    runtime: "build-time only"
+    integration: "Optional build-time CAD"
+    maintenance: "Active"
+    limitations: "GPL; headless CLI; Apple Silicon stable build unverified"
+    evaluation: "Fallback build tool"
+    status: Discovered
+
+  - name: SolveSpace
+    category: asset-tool
+    repo: https://github.com/solvespace/solvespace
+    docs: https://solvespace.com/download.pl
+    version_seen: "current"
+    licence: "GPL-3.0"
+    platforms: "Win/Linux/Mac; arm64 unverified"
+    offline: true
+    runtime: "build-time only"
+    integration: "Optional build-time CAD"
+    maintenance: "Active"
+    limitations: "GPL; headless workflow not fully documented"
+    evaluation: "Fallback build tool"
+    status: Discovered
+
+  - name: Open CASCADE Technology (OCCT)
+    category: asset-tool
+    repo: https://dev.opencascade.org/
+    docs: https://www.occt3d.com/dev/doc/overview/html/occt_public_license.html
+    version_seen: "7.x/8.x"
+    licence: "LGPL-2.1 with exception"
+    platforms: "Windows x86-64, macOS x86-64/arm64"
+    offline: true
+    runtime: "library (used via Replicad at build time)"
+    integration: "B-rep kernel dependency"
+    maintenance: "Active"
+    limitations: "Library, not a CLI"
+    evaluation: "Used through Replicad"
+    status: Discovered
+
+  - name: Blender
+    category: asset-tool
+    repo: https://projects.blender.org/blender/blender
+    docs: https://docs.blender.org/manual/en/latest/advanced/command_line/render.html
+    version_seen: "current"
+    licence: "GPL-3.0-or-later"
+    platforms: "Windows, macOS"
+    offline: true
+    runtime: "build-time only (headless)"
+    integration: "Optional visual refinement"
+    maintenance: "Active"
+    limitations: "GPL tool; output not automatically GPL"
+    evaluation: "Optional authoring tool, never runtime dependency"
+    status: Discovered
+
+  # ---------------- Data sources ----------------
+  - name: RCSB PDB
+    category: data-source
+    repo: https://www.rcsb.org/
+    docs: https://www.rcsb.org/pages/usage-policy
+    version_seen: "n/a"
+    licence: "CC0 1.0"
+    platforms: "web archive/API"
+    offline: true
+    runtime: "data"
+    integration: "Structure data for biology/chemistry experiments"
+    maintenance: "Active"
+    limitations: "Attribution encouraged"
+    evaluation: "Safe to use with record"
+    status: Evaluating
+
+  - name: PubChem
+    category: data-source
+    repo: https://pubchem.ncbi.nlm.nih.gov/
+    docs: https://pubchem.ncbi.nlm.nih.gov/docs/downloads
+    version_seen: "n/a"
+    licence: "Per contributing source; check terms before bundling"
+    platforms: "web"
+    offline: true
+    runtime: "data"
+    integration: "Possible reference data"
+    maintenance: "Active"
+    limitations: "Not unconditionally public domain"
+    evaluation: "Case-by-case review"
+    status: Discovered
+
+  - name: ChEMBL
+    category: data-source
+    repo: https://www.ebi.ac.uk/chembl/
+    docs: https://chembl.gitbook.io/chembl-interface-documentation/frequently-asked-questions/general-questions
+    version_seen: "n/a"
+    licence: "CC BY-SA 3.0"
+    platforms: "web/FTP"
+    offline: true
+    runtime: "data"
+    integration: "Bioactivity data if needed"
+    maintenance: "Active"
+    limitations: "Share-alike; cautions on some computed properties"
+    evaluation: "Only if a dataset is needed"
+    status: Discovered
+
+  - name: Crystallography Open Database
+    category: data-source
+    repo: https://www.crystallography.net/cod/
+    docs: https://www.crystallography.net/cod/index.php
+    version_seen: "n/a"
+    licence: "Public domain (per COD)"
+    platforms: "web"
+    offline: true
+    runtime: "data"
+    integration: "Crystal structures"
+    maintenance: "Active"
+    limitations: "none known"
+    evaluation: "Usable"
+    status: Discovered
+
+  - name: Cambridge Structural Database
+    category: data-source
+    repo: https://www.ccdc.cam.ac.uk/
+    docs: https://support.ccdc.cam.ac.uk/support/solutions/articles/103000339607-can-i-redistribute-data-from-the-csd-
+    version_seen: "n/a"
+    licence: "Restricted licensed access; redistribution not permitted"
+    platforms: "n/a"
+    offline: false
+    runtime: "n/a"
+    integration: "none"
+    maintenance: "n/a"
+    limitations: "Cannot bundle CIFs or derived bulk data"
+    evaluation: "Not usable"
+    status: Rejected
