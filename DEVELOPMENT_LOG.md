@@ -5,6 +5,76 @@ remains open. No entry claims a result that was not observed.
 
 ---
 
+## 2026-12-25 — Implementation phase, round 6 (bundle size, IndexedDB tests, dist gate)
+
+Trigger: owner instruction to complete the application correctly. This round
+closes the ready (not blocked) backlog items B-18, B-19 and B-20, plus TD-25.
+
+### Done
+
+- **B-18 bundle size:** `src/scene/LabScene.ts` now imports Babylon.js modules
+  directly (`@babylonjs/core/Engines/engine.js`, `Meshes/Builders/boxBuilder.js`,
+  ... plus side-effect imports for picking and outlines) instead of the
+  `@babylonjs/core` barrel. `src/App.tsx` loads the scene with a dynamic
+  `import()` after the interface appears, so the 3D part is a separate chunk.
+- **B-19 IndexedDB tests and migrations:** `src/storage/store.ts` has versioned
+  migrations (`WORKSPACE_DB_VERSION = 2`, `migrateWorkspaceDb`) and a `close()`
+  method. New `tests/indexeddb.test.ts` runs the real `IndexedDbBackend`
+  against `fake-indexeddb` 6.2.9 (dev dependency): store creation, persistence
+  across connections, uninstall keeping runs, v1→v2 migration keeping records.
+- **B-20 dist gate:** `scripts/build-notices.mjs` writes
+  `dist/THIRD-PARTY-NOTICES.txt` during `npm run build`;
+  `scripts/check-dist.mjs` (`npm run check:dist`) enforces bundle budgets and
+  checks that every runtime dependency has a notice and a licence. New CI step
+  "Bundle budget and licence notices" after the production build.
+  `vite.config.ts` chunk warning limit lowered from 6000 kB to 1500 kB.
+- **TD-25:** `stampRunId` writes the run id on every measurement record and
+  snapshot copy when a run record is created; unit-tested.
+- **TD-24 partial:** "Graph SVG" download button in the Data tab.
+- **Browser test:** new `tests/browser/selection.spec.ts` — real click on the
+  SHM mass selects it, `G` grabs and releases, empty-space click deselects.
+  This covers ray picking after the deep imports.
+- `playwright.config.ts`: optional `OPENLAB_E2E_PORT` override for local runs
+  next to a dev server on 5173; default and CI stay 5173.
+- Docs updated: `docs/testing/test-report.md` §10,
+  `docs/testing/test-strategy.md` §7, `tests/README.md`, `src/README.md`,
+  `TECHNICAL_DEBT.md` (TD-13, TD-18, TD-19, TD-24, TD-25, TD-35), `README.md`,
+  `docs/development-plan.md`.
+
+### Checks and observations (this Linux container, no GPU)
+
+- `npx tsc --noEmit` exit 0; `npx vitest run`: **12 files, 141 tests, passed**.
+- `npm run build` exit 0; `npm run check:dist` exit 0. Built sizes: entry JS
+  352.0 KB raw / 108.2 KB gzip (was 7,494.5 KB raw / 1,673.2 KB gzip), scene
+  chunk 1,144.8 KB raw / 274.7 KB gzip, all JS 482.9 KB gzip (was 1,732.8 KB),
+  `dist/` total 1,938.4 KB raw (was 7,704.8 KB). Sizes only; no speed or memory
+  measurement.
+- `npm run test:e2e` (production build, software WebGL2): Chromium 9 passed and
+  Firefox 9 passed in one run (18 passed, 3.5 min). WebKit in that run failed
+  at launch because Playwright's host-dependency check missed `libgles2` and
+  `gstreamer1.0-libav` in this container; a separate WebKit run with
+  `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1` and the local
+  `LD_LIBRARY_PATH` passed **9 of 9 (1.1 min)**. CI installs these libraries
+  with `--with-deps`.
+- Debug check before committing the selection test: a click at a computed
+  point missed the mass; the screenshot showed the mass at canvas-relative
+  (435, 483), and clicking there gave "Selected: mass (selected)". The test
+  uses canvas-box fractions (0.435, 0.566), not absolute pixels.
+- CI result: recorded after the push (see `docs/testing/test-report.md` §10).
+
+### Not done / open
+
+- Real-browser upgrade of an existing v1 IndexedDB database (tested in Node
+  with `fake-indexeddb` only).
+- No target-hardware runs, no hardware GPU, no physical gamepad; GLB asset
+  pipeline (B-07) and PDF/PNG/CSV import-export work (B-10) remain open.
+
+### Next
+
+1. GLB apparatus pipeline (B-07) or PDF/PNG graph export and CSV dataset import (B-10).
+
+---
+
 ## 2026-12-25 — Implementation phase, round 5 (browser tests in Firefox and WebKit)
 
 Trigger: owner request to add Firefox and WebKit projects to the Playwright

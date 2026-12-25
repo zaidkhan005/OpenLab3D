@@ -4,7 +4,7 @@ OpenLab 3D is a free, open-source, offline-first virtual laboratory: a first-per
 3D application for learning and doing science through apparatus, working
 instruments, real measurements, and domain-specific scientific solvers.
 
-**Project state (2026-12-23):** working web application, v0.1.0. Four experiments
+**Project state (2026-12-25):** working web application, v0.1.0. The 3D scene loads as a separate chunk; the interface first downloads 108 KB of JavaScript (gzip). Four experiments
 run end-to-end with Tier 0 scientific solvers, instrument models, data analysis,
 graphs, saved runs and HTML reports. Experiment packages can be exported and
 imported as `.olpkg` files with integrity checks (ADR-0017). Gamepad input and
@@ -24,11 +24,12 @@ dependencies from npm; after that the app runs locally with no network access.
 ```bash
 npm install        # first time only
 npm run dev        # http://localhost:5173
-npm test           # 136 unit and validation tests (Vitest)
+npm test           # 141 unit and validation tests (Vitest)
 npm run typecheck  # tsc --noEmit
-npm run build      # production build in dist/
+npm run build      # production build in dist/ plus third-party licence notices
+npm run check:dist # bundle-size budgets and licence-notice check (CI gate)
 npm run preview    # serve the built dist/
-npm run test:e2e   # 8 browser tests in Chromium, Firefox and WebKit (Playwright; first time: npx playwright install chromium firefox webkit)
+npm run test:e2e   # 9 browser tests in Chromium, Firefox and WebKit (Playwright; first time: npx playwright install chromium firefox webkit)
 ```
 
 Firefox runs headed in the browser tests because headless Firefox on Linux has
@@ -51,9 +52,9 @@ desktop application does not exist yet.
 | Scientific solvers: mass-spring SHM, DC circuits, acid–base titration, thin lens + Snell | Implemented; 14 reference cases pass | `tests/validation.test.ts` |
 | Instrument models (photogate, metre ruler, voltmeter, ammeter, pH meter, burette) with resolution, calibration, seeded noise, quantisation, uncertainty budget | Implemented; parameters are declared simulation assumptions | `src/instruments/catalog.ts`, `tests/measurement.test.ts` |
 | Analysis: mean/standard error, least-squares fit, uncertainty propagation, steepest-point titration estimate | Implemented and tested | `tests/stats.test.ts`, `tests/experiments.test.ts` |
-| Data table, graphs, CSV/JSON export, self-contained HTML report | Implemented | `tests/storage.test.ts`; report iframe checked in browser |
+| Data table, graphs, CSV/JSON/SVG export, self-contained HTML report | Implemented; PDF export and CSV import are open | `tests/storage.test.ts`; report iframe checked in browser |
 | Experiments: Simple Harmonic Motion, Ohm's Law and Series/Parallel Circuits, Acid–Base Titration, Refraction and Thin Lenses — theory, procedure, assessment with answers, validation record | Implemented; all `experimental` | `src/experiments/`, `docs/scientific-validation/validation-status.md` |
-| Local workspace: projects, saved runs (IndexedDB), installed-package records; removing a package keeps run records | Implemented; store logic tested with memory backend | `tests/storage.test.ts` |
+| Local workspace: projects, saved runs (IndexedDB), installed-package records; removing a package keeps run records | Implemented; store logic tested with memory and IndexedDB backends (Node `fake-indexeddb` and browser reload runs) | `tests/storage.test.ts`, `tests/indexeddb.test.ts` |
 | Library: built-in packages; `.olpkg` export/import with manifest, SHA-256 file checks and app-version range; imported packages install on the device and survive a reload; remove keeps saved runs | Implemented and checked (browser export/import, tamper rejection, reload, remove); **not signed**; no library index or downloads | `docs/decisions/ADR-0017-olpkg-v01-subset.md` |
 | Camera tracking (head, hands, body) | **Not implemented.** Interface and controllers exist; `NullTrackingRuntime` reports unavailable and no camera is opened | ADR-0014 |
 | Physics interaction (Havok/Rapier), carrying and pouring | **Not implemented.** Apparatus motion is visual; manipulation sets solver parameters | ADR-0015 |

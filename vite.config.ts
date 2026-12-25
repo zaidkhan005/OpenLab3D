@@ -7,7 +7,9 @@ export default defineConfig({
   server: { port: 5173, host: '0.0.0.0' },
   build: {
     target: 'es2022',
-    chunkSizeWarningLimit: 6000,
+    // The largest chunk is the lazy Babylon.js scene (~1.2 MB minified). The
+    // bundle budgets in scripts/check-dist.mjs are the actual CI gate (B-18, B-20).
+    chunkSizeWarningLimit: 1500,
     sourcemap: false,
   },
   test: {

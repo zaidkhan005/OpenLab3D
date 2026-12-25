@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MemoryBackend, WorkspaceStore, newRunId, type RunRecord } from '../src/storage/store';
+import { MemoryBackend, WorkspaceStore, newRunId, stampRunId, type RunRecord } from '../src/storage/store';
 import { buildReportHtml, escapeCsvCell, measurementsToCSV, resultsToCSV, toCSV } from '../src/analysis/export';
 import { buildScatterSvg } from '../src/analysis/graphSvg';
 import { AnalysisResult } from '../src/storage/store';
@@ -104,6 +104,21 @@ describe('workspace store', () => {
   it('generates unique run ids', () => {
     const ids = new Set(Array.from({ length: 50 }, () => newRunId()));
     expect(ids.size).toBe(50);
+  });
+
+  it('stampRunId writes the run id on run and snapshot measurements without changing the input', () => {
+    const run = sampleRun({ id: 'r-42' });
+    run.snapshot.measurements = [{ ...run.measurements[0] }];
+    const stamped = stampRunId(run);
+    expect(stamped.id).toBe('r-42');
+    expect(stamped.measurements.every((m) => m.runId === 'r-42')).toBe(true);
+    expect(stamped.snapshot.measurements.every((m) => m.runId === 'r-42')).toBe(true);
+    expect(stamped.measurements[0]).not.toBe(run.measurements[0]);
+    expect(stamped.snapshot.measurements[0]).not.toBe(run.snapshot.measurements[0]);
+    // Other fields are kept, and the original record is not changed.
+    expect(stamped.measurements[0].rawValue).toBe(0.993);
+    expect(run.measurements[0].runId).toBe('');
+    expect(run.snapshot.measurements[0].runId).toBe('');
   });
 });
 

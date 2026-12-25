@@ -1,20 +1,23 @@
-import {
-  Color3,
-  Color4,
-  DynamicTexture,
-  Engine,
-  FreeCamera,
-  HemisphericLight,
-  DirectionalLight,
-  Matrix,
-  Mesh,
-  MeshBuilder,
-  Plane,
-  Scene,
-  StandardMaterial,
-  TransformNode,
-  Vector3,
-} from '@babylonjs/core';
+// Deep imports keep the 3D bundle small (backlog B-18): the '@babylonjs/core'
+// barrel pulls in almost every Babylon module. Each builder file also
+// registers itself, and the side-effect imports enable picking and outlines.
+import { Engine } from '@babylonjs/core/Engines/engine.js';
+import { Scene } from '@babylonjs/core/scene.js';
+import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera.js';
+import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight.js';
+import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight.js';
+import { Color3, Color4 } from '@babylonjs/core/Maths/math.color.js';
+import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector.js';
+import { Plane } from '@babylonjs/core/Maths/math.plane.js';
+import { Mesh } from '@babylonjs/core/Meshes/mesh.js';
+import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js';
+import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder.js';
+import { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder.js';
+import { CreatePlane } from '@babylonjs/core/Meshes/Builders/planeBuilder.js';
+import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial.js';
+import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture.js';
+import '@babylonjs/core/Culling/ray.js';
+import '@babylonjs/core/Rendering/outlineRenderer.js';
 import type { ExperimentPackage, SceneKind } from '../experiments/types';
 import { InteractionController, LocomotionController, type InteractionState, type LocomotionProfile } from '../interaction/controls';
 
@@ -156,7 +159,7 @@ export class LabScene {
   }
 
   private box(name: string, w: number, h: number, d: number, x: number, y: number, z: number, mat: StandardMaterial, parent?: TransformNode): Mesh {
-    const m = MeshBuilder.CreateBox(name, { width: w, height: h, depth: d }, this.scene);
+    const m = CreateBox(name, { width: w, height: h, depth: d }, this.scene);
     m.position.set(x, y, z);
     m.material = mat;
     if (parent) m.parent = parent;
@@ -174,7 +177,7 @@ export class LabScene {
     diameterTop?: number,
     parent?: TransformNode,
   ): Mesh {
-    const m = MeshBuilder.CreateCylinder(name, { height, diameter, diameterTop, diameterBottom: diameter, tessellation: 20 }, this.scene);
+    const m = CreateCylinder(name, { height, diameter, diameterTop, diameterBottom: diameter, tessellation: 20 }, this.scene);
     m.position.set(x, y, z);
     m.material = mat;
     if (parent) m.parent = parent;
@@ -212,7 +215,7 @@ export class LabScene {
       dt.update();
     };
     setText(text);
-    const mesh = MeshBuilder.CreatePlane(`label_${key}`, { width, height }, this.scene);
+    const mesh = CreatePlane(`label_${key}`, { width, height }, this.scene);
     mesh.position.set(x, y, z);
     if (opts.rotationY) mesh.rotation.y = opts.rotationY;
     mesh.material = mat;
@@ -413,7 +416,7 @@ export class LabScene {
     // lens on a post (root node moves along the bench)
     this.lensRoot = new TransformNode('lensRoot', this.scene);
     this.lensRoot.position.set(this.opticsObjectBenchX + 0.3 - 0.55, 0, 0);
-    const lens = MeshBuilder.CreateCylinder('lens', { height: 0.022, diameter: 0.3, tessellation: 28 }, this.scene);
+    const lens = CreateCylinder('lens', { height: 0.022, diameter: 0.3, tessellation: 28 }, this.scene);
     lens.rotation.x = Math.PI / 2;
     lens.position.set(0, BENCH_Y + 0.38, 1.45);
     lens.material = glass;
@@ -440,7 +443,7 @@ export class LabScene {
     mat.emissiveTexture = dt;
     mat.diffuseTexture = dt;
     mat.emissiveColor = new Color3(1, 1, 1);
-    const boardMesh = MeshBuilder.CreatePlane('rayBoard', { width: 1.05, height: 0.7 }, this.scene);
+    const boardMesh = CreatePlane('rayBoard', { width: 1.05, height: 0.7 }, this.scene);
     boardMesh.position.set(0.42, 1.95, 3.4);
     boardMesh.material = mat;
     this.rayBoardMat = mat;

@@ -88,9 +88,9 @@ the method, machine and date in `docs/testing/test-report.md`.
 | B-15 | Assessment/viva scope (FR-27, OQ-09) | Open decision |
 | B-16 | Library hosting and download/verify/install pipeline (OQ-10) | Open decision |
 | B-17 | Walking-in-place refinement; trigger mapping study (OQ-07, OQ-08) | Blocked on tracking |
-| B-18 | Reduce bundle size (Babylon.js is 7.65 MB minified / 1.72 MB gzip) by deep imports and code splitting | Next |
-| B-19 | IndexedDB automated tests and schema migration path | Next |
-| B-20 | Bundle-size and licence-notice check in CI | Next |
+| B-18 | Reduce bundle size (Babylon.js is 7.65 MB minified / 1.72 MB gzip) by deep imports and code splitting | Done (2026-12-25: deep imports + lazy 3D chunk; entry JS 1,673 KB → 108 KB gzip, `dist/` 7.70 MB → 1.94 MB; no target-hardware profiling) |
+| B-19 | IndexedDB automated tests and schema migration path | Done (versioned migrations v1→v2; real backend tested in Node with `fake-indexeddb`; real-browser upgrade path not tested) |
+| B-20 | Bundle-size and licence-notice check in CI | Done (2026-12-25: `scripts/check-dist.mjs`, `dist/THIRD-PARTY-NOTICES.txt`; CI step after the build) |
 
 ### P2 — later
 
@@ -105,14 +105,17 @@ format and persistent import (B-08), gamepad mapping and accessibility settings
 (B-13), and OQ-01 content licence (ADR-0001 accepted). Done in the third
 round: Playwright browser tests in the repo and in CI (B-04). Done in the
 fifth round (2026-12-25): Firefox and WebKit projects added to the browser
-suite (B-04).
+suite (B-04). Done in the sixth round (2026-12-25): bundle reduction with deep
+Babylon imports and a lazy 3D chunk (B-18), IndexedDB tests and versioned
+migrations (B-19), bundle-budget and licence-notice gate in CI (B-20), run id
+stamped on saved measurements (TD-25), SVG graph download, and a browser test
+for click selection, grab and deselect.
 
-1. Confirm the push CI run for the three-engine Playwright change is green.
-2. Replace primitive apparatus with GLB assets from a build-time pipeline (B-07).
-3. Add package signing only when a key and release process exist; add the library index and downloads after OQ-10 (B-21).
-4. Reduce bundle size by deep Babylon imports and code splitting (B-18).
-5. When Rust is available: Tauri shell + SQLite backend (B-01, B-05).
-6. When a webcam and target machines are available: tracking provider + benchmark (B-02, B-11) and usability tests (B-12).
+1. Replace primitive apparatus with GLB assets from a build-time pipeline (B-07).
+2. Add package signing only when a key and release process exist; add the library index and downloads after OQ-10 (B-21).
+3. PDF report export, PNG graphs and CSV dataset import (B-10, TD-24).
+4. When Rust is available: Tauri shell + SQLite backend (B-01, B-05).
+5. When a webcam and target machines are available: tracking provider + benchmark (B-02, B-11) and usability tests (B-12).
 
 ## 5. Blocked items and what is missing
 

@@ -19,7 +19,9 @@ import process from 'node:process';
  * Gamepad-shaped object installed before the app scripts run). They do not
  * prove behaviour on target hardware or with a physical controller.
  */
-const PORT = 5173;
+// Port 5173 by default. Set OPENLAB_E2E_PORT to run the suite next to a dev
+// server that already uses 5173.
+const PORT = Number(process.env.OPENLAB_E2E_PORT) || 5173;
 const isCI = !!process.env.CI;
 
 // The browser process gets only the environment given here, so keep the current

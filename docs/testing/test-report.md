@@ -257,3 +257,86 @@ CI changes: `.github/workflows/ci.yml` installs `chromium firefox webkit` with
   human usability judgement or a visual review.
 - Timing-dependent waits (about 2.2 s after load for the first 3D frames) are
   sized for slow software rendering; CI keeps 1 retry for this reason.
+
+## 10. Addendum — round 6: bundle reduction, IndexedDB tests, dist gate (2026-12-25)
+
+Same machine and limits as §1; browser runs as in §9 (software WebGL2).
+
+### Bundle size (backlog B-18, B-20)
+
+`src/scene/LabScene.ts` now uses deep `@babylonjs/core/...` imports instead of
+the barrel import, and `src/App.tsx` loads the 3D scene with a dynamic
+`import()` after the interface appears. Sizes of the built files (final build,
+`npm run check:dist`), before and after:
+
+| Item | Before (barrel import) | After (deep imports + lazy chunk) |
+| --- | --- | --- |
+| Entry JavaScript loaded at first paint | 7,494.5 KB raw / 1,673.2 KB gzip | 352.0 KB raw / 108.2 KB gzip (`index-Dbuwe4VX.js`) |
+| 3D scene chunk (Babylon.js part) | part of the entry file | 1,144.8 KB raw / 274.7 KB gzip (`LabScene-0nodB12T.js`) |
+| All JavaScript in `dist/` | 1,732.8 KB gzip | 482.9 KB gzip |
+| `dist/` total | 7,704.8 KB raw | 1,938.4 KB raw |
+
+These are sizes of built files, not speed or memory measurements. Gzip values
+are zlib level 9 from `scripts/check-dist.mjs`, not a server's compression
+setting. Startup time, frame rate and memory were not measured on any machine.
+
+`npm run check:dist` passes (exit 0) with these budgets: entry script gzip
+300 KB, any single file 6 MB raw, all JavaScript gzip 2.5 MB, `dist/` total
+9 MB raw. It also checks that `dist/THIRD-PARTY-NOTICES.txt` (12,051 bytes,
+written by `scripts/build-notices.mjs` during `npm run build`) has an entry for
+each runtime dependency: `@babylonjs/core` 9.40.0 (Apache-2.0), `react` 19.3.1
+(MIT), `react-dom` 19.3.1 (MIT). A CI step runs this check after the build.
+
+### Unit tests (B-19, TD-25)
+
+- `npx tsc --noEmit` exit 0.
+- `npx vitest run`: **12 test files, 141 tests, all passed**. New:
+  `tests/indexeddb.test.ts` (4 tests) and a `stampRunId` test in
+  `tests/storage.test.ts`.
+- `tests/indexeddb.test.ts` runs the real `IndexedDbBackend` against
+  `fake-indexeddb` 6.2.9 (new dev dependency, an in-memory IndexedDB API for
+  Node): creation of the database at version 2 with all four stores,
+  persistence across a new connection, uninstall of a package record and body
+  while runs stay, and the v1→v2 migration keeping existing records and adding
+  `packageBodies`. Schema migrations are now versioned steps in
+  `src/storage/store.ts` (`WORKSPACE_DB_VERSION = 2`).
+- `stampRunId` now writes the run id on every measurement and snapshot copy
+  when a run record is created (TD-25).
+
+### Browser tests (9 tests per engine)
+
+New `tests/browser/selection.spec.ts`: a real mouse click on the centre of the
+SHM mass selects it (ray picking works with the deep Babylon imports); `G`
+grabs it and `G` again releases it; a click on empty bench space deselects.
+The click point is a fraction of the canvas box. All 9 tests also assert that
+no console error and no page error occurred.
+
+Results of `npm run test:e2e` on 2026-12-25 (production build, software WebGL2):
+
+| Engine | Result | Time |
+| --- | --- | --- |
+| Chromium headless + Firefox headed (one run, `--project` not set) | 9 passed + 9 passed = 18 passed; WebKit tests in the same run could not launch (below) | 3.5 min for the run |
+| WebKit headless, separate run | 9 passed | 1.1 min |
+
+WebKit in the first combined run failed at `browserType.launch`: Playwright's
+host-dependency check reported missing `libgles2` and `gstreamer1.0-libav` in
+this container. With `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1` and the
+local `LD_LIBRARY_PATH` (the same environment details as §9), WebKit passed all
+9 tests. These were environment failures, not test failures; CI installs the
+WebKit dependencies with `--with-deps`.
+
+Local runs used `OPENLAB_E2E_PORT=5174` because a dev server was on port 5173;
+`playwright.config.ts` now reads that variable for local runs (default and CI
+stay 5173).
+
+**GitHub Actions result:** pending at the time of writing; recorded below
+after the push.
+
+### What this round does not show
+
+- No upgrade of an existing version-1 IndexedDB database in a real browser;
+  the migration is tested in Node with `fake-indexeddb` only.
+- No target-hardware performance measurement, no hardware GPU run, no
+  WKWebView/WebView2 run.
+- The failure path of the lazy 3D chunk (chunk cannot be loaded) was not
+  exercised in a browser (TD-35).

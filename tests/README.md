@@ -9,7 +9,8 @@ Vitest test suite (run with `npm test`, or `npx vitest run` for one pass).
 | `orchestrator.test.ts` | Fixed-step clock, frame-rate independence, events, snapshots, reset |
 | `stats.test.ts` | Statistics, OLS fit, propagation, equivalence estimate |
 | `interaction.test.ts` | Interaction state machine, locomotion, grasp constraint, null tracking |
-| `storage.test.ts` | Workspace store, exports, report HTML, graph SVG |
+| `storage.test.ts` | Workspace store (memory backend), run id stamping, exports, report HTML, graph SVG |
+| `indexeddb.test.ts` | IndexedDB backend via `fake-indexeddb`: store creation, persistence across connections, uninstall, v1→v2 migration |
 | `experiments.test.ts` | Package validation, round trip, analyses |
 | `markdown.test.ts` | Markdown rendering and escaping |
 | `olpkg.test.ts` | ZIP container, CRC32/SHA-256, `.olpkg` manifest and integrity checks, version ranges, package bodies and uninstall |
@@ -43,11 +44,13 @@ Linux machine without a display run the suite under a virtual display:
 | `settings.spec.ts` | 2 | Text size, high contrast, reduced motion; stored settings; persistence after reload |
 | `packages.spec.ts` | 3 | `.olpkg` export, tampered package rejected, valid package installs / runs / survives reload / removal keeps the saved run |
 | `gamepad.spec.ts` | 3 | Synthetic standard gamepad: status, stick moves the view, enable toggle, discrete buttons raise no errors |
+| `selection.spec.ts` | 1 | Real mouse click on the SHM mass selects it (ray picking); `G` grabs and releases; clicking empty bench space deselects |
 | `helpers.ts` | – | Shared helpers (fake gamepad, error collector, tabs) |
 
-Results and limits: [docs/testing/test-report.md](../docs/testing/test-report.md) §9.
-The browser suite covers three desktop engines at 1440×900 and uses synthetic
-input; no physical gamepad, mobile browser or target hardware were tested.
+Results and limits: [docs/testing/test-report.md](../docs/testing/test-report.md) §9 and §10.
+The browser suite has 9 tests per engine (27 runs) at 1440×900 and uses a
+synthetic gamepad; the selection test uses real mouse and keyboard events. No
+physical gamepad, mobile browser or target hardware were tested.
 
 No fixture recordings are stored in the repository; fixtures must come from
 consenting team members, stay local, and never be uploaded.

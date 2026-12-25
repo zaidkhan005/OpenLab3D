@@ -15,6 +15,41 @@ export type StoreName = 'projects' | 'runs' | 'packages' | 'packageBodies';
 
 export const STORE_NAMES: readonly StoreName[] = ['projects', 'runs', 'packages', 'packageBodies'];
 
+/** IndexedDB database name and current schema version (ADR-0013). */
+export const WORKSPACE_DB_NAME = 'openlab3d';
+export const WORKSPACE_DB_VERSION = 2;
+
+/**
+ * Schema migrations, one step per database version. Step N upgrades a
+ * database from version N-1 to version N. Never change a released step;
+ * add a new one and raise WORKSPACE_DB_VERSION.
+ *
+ * - v1: projects, runs, packages
+ * - v2: adds packageBodies (imported package bodies that survive a reload)
+ */
+const MIGRATIONS: Record<number, (db: IDBDatabase) => void> = {
+  1: (db) => {
+    for (const name of ['projects', 'runs', 'packages'] as const) {
+      if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: 'id' });
+    }
+  },
+  2: (db) => {
+    if (!db.objectStoreNames.contains('packageBodies')) db.createObjectStore('packageBodies', { keyPath: 'id' });
+  },
+};
+
+/**
+ * Run every migration step from `oldVersion + 1` up to WORKSPACE_DB_VERSION.
+ * Existing records stay in place; only missing stores are created.
+ */
+export function migrateWorkspaceDb(db: IDBDatabase, oldVersion: number): void {
+  for (let version = oldVersion + 1; version <= WORKSPACE_DB_VERSION; version++) {
+    const step = MIGRATIONS[version];
+    if (!step) throw new Error(`No workspace database migration for version ${version}`);
+    step(db);
+  }
+}
+
 export interface InstalledPackage {
   id: string;
   version: string;
@@ -103,13 +138,9 @@ export class IndexedDbBackend implements WorkspaceBackend {
   private async open(): Promise<IDBDatabase> {
     if (this.db) return this.db;
     this.db = await new Promise<IDBDatabase>((resolve, reject) => {
-      // Version 2 adds the packageBodies store; existing stores are kept.
-      const req = indexedDB.open('openlab3d', 2);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        for (const name of STORE_NAMES) {
-          if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: 'id' });
-        }
+      const req = indexedDB.open(WORKSPACE_DB_NAME, WORKSPACE_DB_VERSION);
+      req.onupgradeneeded = (event) => {
+        migrateWorkspaceDb(req.result, (event as IDBVersionChangeEvent).oldVersion ?? 0);
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error ?? new Error('IndexedDB open failed'));
@@ -137,6 +168,12 @@ export class IndexedDbBackend implements WorkspaceBackend {
 
   async delete(store: StoreName, id: string): Promise<void> {
     await this.request(store, 'readwrite', (s) => s.delete(id));
+  }
+
+  /** Close the database connection (for example before deleting it in a test). */
+  close(): void {
+    this.db?.close();
+    this.db = null;
   }
 }
 
@@ -217,4 +254,18 @@ export function createDefaultStore(): WorkspaceStore {
 
 export function newRunId(): string {
   return `r-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+}
+
+/**
+ * Stamp the run id on every measurement record and on the snapshot copies,
+ * so a stored measurement can be traced to its run (TD-25). Returns a new
+ * record; the input is not changed.
+ */
+export function stampRunId(run: RunRecord): RunRecord {
+  const stamp = (m: MeasurementRecord): MeasurementRecord => ({ ...m, runId: run.id });
+  return {
+    ...run,
+    measurements: run.measurements.map(stamp),
+    snapshot: { ...run.snapshot, measurements: run.snapshot.measurements.map(stamp) },
+  };
 }

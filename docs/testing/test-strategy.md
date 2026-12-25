@@ -79,22 +79,26 @@ and results.
 | Benchmark suite | Before milestone completion and release candidates |
 | Validation records | Before releasing an experiment |
 
-## 7. Current status (2026-12-25)
+## 7. Current status (2026-12-25, after round 6)
 
-- Category 1: 136 Vitest tests in 11 files pass (`npx vitest run`); typecheck
-  and production build pass. 8 Playwright browser tests in `tests/browser/`
-  run in three engines against the production build (`npm run test:e2e` builds
-  and serves `dist/` with `vite preview`): Chromium headless (software
-  SwiftShader), Firefox headed under Xvfb (software Mesa llvmpipe) and WebKit
-  headless (software EGL). A CI workflow (`.github/workflows/ci.yml`) runs
-  typecheck, unit tests, build and the browser tests on push and pull request;
-  the browser step runs under `xvfb-run -a`.
+- Category 1: 141 Vitest tests in 12 files pass (`npx vitest run`); typecheck
+  and production build pass; `npm run check:dist` checks bundle-size budgets
+  and third-party licence notices. 9 Playwright browser tests in
+  `tests/browser/` run in three engines against the production build
+  (`npm run test:e2e` builds and serves `dist/` with `vite preview`): Chromium
+  headless (software SwiftShader), Firefox headed under Xvfb (software Mesa
+  llvmpipe) and WebKit headless (software EGL). A CI workflow
+  (`.github/workflows/ci.yml`) runs typecheck, unit tests, build, the
+  bundle/licence check and the browser tests on push and pull request; the
+  browser step runs under `xvfb-run -a`.
 - Category 2: no target-hardware performance measurement yet.
 - Category 3: 14 numerical reference cases pass for the four Tier 0 solvers;
   all experiments stay `experimental` (ADR-0016).
 - Category 4: not performed.
-- CI gates in §6 exist as a workflow file and include the browser tests.
-  Browser coverage is three desktop engines at 1440×900 with synthetic gamepad
-  input; no mobile engine, no physical controller, no window-resize pass.
+- CI gates in §6 exist as a workflow file and include the browser tests and
+  the licence notice / bundle-size check. Browser coverage is three desktop
+  engines at 1440×900; gamepad input is synthetic, while selection/grab uses
+  real mouse and keyboard events. No mobile engine, no physical controller, no
+  window-resize pass.
 
 Details and limitations: [test-report.md](test-report.md).

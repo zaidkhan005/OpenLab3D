@@ -15,6 +15,7 @@ import type { ExperimentPackage } from './experiments/types';
 import {
   createDefaultStore,
   newRunId,
+  stampRunId,
   type AnalysisResult,
   type InstalledPackage,
   type Project,
@@ -33,7 +34,7 @@ import {
   readOlpkg,
   satisfiesVersionRange,
 } from './library/olpkg';
-import { LabScene, type SceneCallbacks } from './scene/LabScene';
+import type { LabScene, SceneCallbacks } from './scene/LabScene';
 import { renderMarkdown } from './ui/markdown';
 import { experimentGraphSvg, shmTraceSvg } from './ui/graphs';
 import { ammeter, burette, metreRuler, phMeter, photogate, voltmeter } from './instruments/catalog';
@@ -266,19 +267,30 @@ export default function App() {
       onDrag: (kind, value) => handlersRef.current?.onDrag(kind, value),
       onGrabChange: (grabbed) => handlersRef.current?.onGrabChange(grabbed),
     };
-    let scene: LabScene;
-    try {
-      scene = new LabScene(canvas, pkgRef.current, callbacks);
-    } catch (e) {
-      showToastRef.current(`3D view failed to start: ${(e as Error).message}`, 'error');
-      return;
-    }
-    sceneRef.current = scene;
-    scene.setProfile(profileRef.current);
-    scene.setLocomotionMaxSpeed(maxSpeedRef.current);
-    scene.setLocomotionDeadZone(deadZoneRef.current);
+    // The 3D scene and Babylon.js load as a separate chunk after the interface
+    // is usable, so the initial download stays small (backlog B-18).
+    let scene: LabScene | null = null;
+    let cancelled = false;
+    import('./scene/LabScene')
+      .then(({ LabScene: LabSceneClass }) => {
+        if (cancelled) return;
+        try {
+          scene = new LabSceneClass(canvas, pkgRef.current, callbacks);
+        } catch (e) {
+          showToastRef.current(`3D view failed to start: ${(e as Error).message}`, 'error');
+          return;
+        }
+        sceneRef.current = scene;
+        scene.setProfile(profileRef.current);
+        scene.setLocomotionMaxSpeed(maxSpeedRef.current);
+        scene.setLocomotionDeadZone(deadZoneRef.current);
+      })
+      .catch((e: unknown) => {
+        showToastRef.current(`3D view failed to load: ${(e as Error).message}`, 'error');
+      });
     return () => {
-      scene.dispose();
+      cancelled = true;
+      scene?.dispose();
       sceneRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -547,7 +559,7 @@ export default function App() {
 
   const makeRecord = (id: string, label: string): RunRecord | null => {
     if (!run) return null;
-    return {
+    return stampRunId({
       id,
       projectId: projectRef.current?.id ?? 'local',
       experimentId: pkg.manifest.id,
@@ -560,7 +572,7 @@ export default function App() {
       measurements: [...run.getMeasurements()],
       results,
       notes: '',
-    };
+    });
   };
 
   const reportHtml = (() => {
@@ -1023,6 +1035,9 @@ export default function App() {
                     }}
                   >
                     Run JSON
+                  </button>
+                  <button onClick={() => download('openlab-graph.svg', experimentGraphSvg(pkg, measurements), 'image/svg+xml')}>
+                    Graph SVG
                   </button>
                 </div>
 
