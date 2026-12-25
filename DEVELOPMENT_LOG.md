@@ -62,18 +62,22 @@ green, and note engine-specific failures honestly.
   unprivileged mount namespace, Xvfb :99, `LD_LIBRARY_PATH`, `FONTCONFIG_FILE`,
   `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1`). These are container
   environment details and are not part of the repository.
+- **GitHub Actions:** both runs for commit `88ee917` finished with conclusion
+  **success** on the `ubuntu-26.04` runner: push run 51818225231 (16:58:16 to
+  17:01:58 UTC; browser step 16:59:26 to 17:01:55 UTC, 2.5 min) and
+  pull-request run 51818229429 (16:58:26 to 17:01:55 UTC), both attempt 1.
+  Every step succeeded; the report-upload step was skipped as expected. The
+  job log was too large to read in full here, so the per-test output (and
+  whether the CI retry was used by any test) was not checked.
 
 ### Not done / open
 
 - Software WebGL2 only (no GPU); no WKWebView, WebView2, Windows, macOS or
   mobile browser run; still only 1440×900 and a synthetic gamepad.
-- GitHub Actions result for the three-engine workflow: pending; recorded in a
-  follow-up commit after the push.
 
 ### Next
 
-1. Confirm the push CI run for the three-engine Playwright change is green.
-2. GLB apparatus pipeline (B-07) or bundle-size reduction (B-18).
+1. GLB apparatus pipeline (B-07) or bundle-size reduction (B-18).
 
 ---
 

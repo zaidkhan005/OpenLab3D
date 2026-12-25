@@ -242,7 +242,7 @@ CI changes: `.github/workflows/ci.yml` installs `chromium firefox webkit` with
 (Mesa software GL for Firefox and WebKit) and runs
 `xvfb-run -a npm run test:e2e` so the headed Firefox project has a display.
 
-**GitHub Actions result:** pending; recorded in a follow-up commit after the push.
+**GitHub Actions result:** both runs for commit `88ee917` finished with conclusion **success** on the `ubuntu-26.04` runner: push run 51818225231 (16:58:16 to 17:01:58 UTC, about 3.7 min; the browser step ran 16:59:26 to 17:01:55 UTC, 2.5 min) and pull-request run 51818229429 (16:58:26 to 17:01:55 UTC, about 3.5 min). Both were attempt 1. Every step succeeded, including the Playwright install of Chromium, Firefox and WebKit with system dependencies, the Mesa package install, and `xvfb-run -a npm run test:e2e`; the "Upload Playwright report on failure" step was skipped, as expected. The job log was too large to read in full here, so it was **not** checked whether any single test needed the CI retry.
 
 ### What these tests do not show
 
