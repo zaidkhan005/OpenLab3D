@@ -81,7 +81,7 @@ and results.
 
 ## 7. Current status (2026-12-25, after round 6)
 
-- Category 1: 141 Vitest tests in 12 files pass (`npx vitest run`); typecheck
+- Category 1: 148 Vitest tests in 13 files pass (`npx vitest run`, 2026-12-27); typecheck
   and production build pass; `npm run check:dist` checks bundle-size budgets
   and third-party licence notices. 9 Playwright browser tests in
   `tests/browser/` run in three engines against the production build

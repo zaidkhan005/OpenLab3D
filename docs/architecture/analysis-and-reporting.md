@@ -68,6 +68,15 @@ Sections:
 Export formats: PDF and HTML (required); self-contained HTML with embedded images
 is the primary offline format; PDF from the same renderer. Data export: CSV, JSON.
 
+Implemented in the web build: HTML and PDF reports are generated in the browser
+from the same run record. The PDF writer (`src/analysis/pdf.ts`) has no
+dependency: standard PDF fonts, A4 pages, tables, page breaks and the graph as
+vector paths. Its text metrics are estimated, so wrapping is approximate, and
+symbols outside WinAnsiEncoding are written as plain words. The graph can also
+be downloaded as SVG or PNG (`src/ui/png.ts`). Measurements can be imported from
+a CSV with the exported column names (`src/analysis/csvImport.ts`); the imported
+readings replace the open run's readings and the analysis is recomputed.
+
 ## 5. Styling conventions for measured vs calculated vs simulated
 
 Reports must visually distinguish:

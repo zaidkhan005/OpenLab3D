@@ -74,7 +74,7 @@ the method, machine and date in `docs/testing/test-report.md`.
 | B-07 | GLB apparatus assets through a build-time pipeline + manifests | Next | Replaces procedural meshes (ADR-0012, M1-06) |
 | B-08 | `.olpkg` ZIP package format with manifest, hashes, persistent import | Done (offline subset, ADR-0017); signatures, index and downloads remain | Ed25519 signatures need a key and release process; downloads need OQ-10 |
 | B-09 | Python scientific sidecar tier (none needed by the four current experiments) | Next | Add when an experiment needs it (e.g. SciPy/NumPy statistics) |
-| B-10 | PDF report export | Next | HTML report and browser print exist |
+| B-10 | PDF report export, PNG graphs and CSV dataset import | Done (2026-12-26: dependency-free PDF writer with vector graph, PNG download from the SVG graph, measurements CSV import that recomputes analysis; unit-tested and browser-checked in Chromium, Firefox and WebKit). Limits: approximate text metrics, no WinAnsiOut symbols, CSV only in the app's own column names | `src/analysis/pdf.ts`, `src/analysis/csvImport.ts`, `src/ui/png.ts`; TD-24 |
 | B-11 | Performance benchmarks on MacBook Air M2 8 GB and Windows | Blocked | Needs the hardware; script and method exist in the benchmark plan |
 | B-12 | Usability tests seated and standing with alternative controls | Blocked | Needs participants |
 | B-13 | Gamepad support and accessibility settings (text size, contrast, reduced motion) | Done in code and browser-checked with a synthetic gamepad and synthetic settings; physical gamepad, screen-reader audit and keyboard-only pass remain | ACC-03 (gamepad), ACC-05, ACC-07 |
@@ -107,13 +107,13 @@ round: Playwright browser tests in the repo and in CI (B-04). Done in the
 fifth round (2026-12-25): Firefox and WebKit projects added to the browser
 suite (B-04). Done in the sixth round (2026-12-25): bundle reduction with deep
 Babylon imports and a lazy 3D chunk (B-18), IndexedDB tests and versioned
-migrations (B-19), bundle-budget and licence-notice gate in CI (B-20), run id
-stamped on saved measurements (TD-25), SVG graph download, and a browser test
-for click selection, grab and deselect.
+migrations (B-19), bundle-budget and licence-notice gate in CI (B-20), run id stamped on saved measurements (TD-25), SVG graph download, and a browser test
+for click selection, grab and deselect. Done in the seventh round (2026-12-27):
+PDF report export, PNG graph download and measurements CSV import (B-10, TD-24).
 
 1. Replace primitive apparatus with GLB assets from a build-time pipeline (B-07).
 2. Add package signing only when a key and release process exist; add the library index and downloads after OQ-10 (B-21).
-3. PDF report export, PNG graphs and CSV dataset import (B-10, TD-24).
+3. Further reporting work if needed: curve fits and discussion text in the report, CSV column mapping for files from other tools, error bars on graphs.
 4. When Rust is available: Tauri shell + SQLite backend (B-01, B-05).
 5. When a webcam and target machines are available: tracking provider + benchmark (B-02, B-11) and usability tests (B-12).
 

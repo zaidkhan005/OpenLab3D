@@ -57,7 +57,7 @@ No "Proposed" requirement is a confirmed decision. No target below is a measured
 | FR-25 | Users can view tables, plot graphs, fit curves, do regression, statistics, error calculation, significant figures, and uncertainty propagation. | Confirmed |
 | FR-26 | Users can export data and generate reports. Reports label measured, calculated, assumed, and simulated values separately. | Confirmed |
 | FR-27 | The user can prepare for laboratory and viva examinations (theory, assessment material in experiments; guided questioning). Scope to be specified. | Confirmed (scope open) |
-| FR-28 | Standard export formats are supported (at minimum CSV and JSON for data; PDF and/or HTML for reports; PNG/SVG for graphs). | Proposed |
+| FR-28 | Standard export formats are supported (at minimum CSV and JSON for data; PDF and/or HTML for reports; PNG/SVG for graphs). | Confirmed |
 
 ### 1.4 Content, Library, and Workspace
 
@@ -262,7 +262,7 @@ tested; the rest is listed. Evidence is in `docs/testing/test-report.md`.
 | FR-22, FR-23, SR-04 | Implemented | Six instrument models with calibration, resolution, seeded noise, quantisation, uncertainty budgets; every reading carries uncertainty |
 | FR-24 | Implemented | Raw measurements append-only; analysis recomputed from raw on load |
 | FR-25 | Partial | Mean, standard error, OLS fit, r², uncertainty propagation, significant-figure formatting; no curve fit library, statistics UI beyond experiment analyses |
-| FR-26, FR-28 | Partial | CSV (measurements, results), JSON (run), self-contained HTML report with measured/calculated/assumed labels; PDF and PNG/SVG file export not implemented (print to PDF from HTML) |
+| FR-26, FR-28 | Implemented (web build) | CSV (measurements, results), measurements CSV import, JSON (run), self-contained HTML report, PDF report (standard fonts, vector graph), SVG and PNG graphs; HTML report has measured/calculated/assumed labels. PDF page layout is approximate (estimated text width) |
 | FR-27 | Partial | Assessment questions with answers and viva prompts per experiment; scope still open (OQ-09) |
 | FR-29..FR-33 | Partial | Built-in packages work offline; `.olpkg` export/import with manifest, SHA-256 file checks and app-version range; imported packages persist on the device; remove keeps runs (tested and browser-checked). No downloads, version resolution or signatures (ADR-0017) |
 | FR-34..FR-37 | Partial | Packages carry identity, objectives, procedure, equations, assumptions, limitations, references, validation record; schema subset validated; imported packages can be used if their solver exists |

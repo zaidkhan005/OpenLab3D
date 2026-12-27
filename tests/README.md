@@ -48,7 +48,7 @@ Linux machine without a display run the suite under a virtual display:
 | `helpers.ts` | – | Shared helpers (fake gamepad, error collector, tabs) |
 
 Results and limits: [docs/testing/test-report.md](../docs/testing/test-report.md) §9 and §10.
-The browser suite has 9 tests per engine (27 runs) at 1440×900 and uses a
+The browser suite has 10 tests per engine (30 runs) at 1440×900 and uses a
 synthetic gamepad; the selection test uses real mouse and keyboard events. No
 physical gamepad, mobile browser or target hardware were tested.
 

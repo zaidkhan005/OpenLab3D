@@ -29,7 +29,7 @@ npm run typecheck  # tsc --noEmit
 npm run build      # production build in dist/ plus third-party licence notices
 npm run check:dist # bundle-size budgets and licence-notice check (CI gate)
 npm run preview    # serve the built dist/
-npm run test:e2e   # 9 browser tests in Chromium, Firefox and WebKit (Playwright; first time: npx playwright install chromium firefox webkit)
+npm run test:e2e   # 10 browser tests in Chromium, Firefox and WebKit (Playwright; first time: npx playwright install chromium firefox webkit)
 ```
 
 Firefox runs headed in the browser tests because headless Firefox on Linux has
@@ -52,7 +52,7 @@ desktop application does not exist yet.
 | Scientific solvers: mass-spring SHM, DC circuits, acid–base titration, thin lens + Snell | Implemented; 14 reference cases pass | `tests/validation.test.ts` |
 | Instrument models (photogate, metre ruler, voltmeter, ammeter, pH meter, burette) with resolution, calibration, seeded noise, quantisation, uncertainty budget | Implemented; parameters are declared simulation assumptions | `src/instruments/catalog.ts`, `tests/measurement.test.ts` |
 | Analysis: mean/standard error, least-squares fit, uncertainty propagation, steepest-point titration estimate | Implemented and tested | `tests/stats.test.ts`, `tests/experiments.test.ts` |
-| Data table, graphs, CSV/JSON/SVG export, self-contained HTML report | Implemented; PDF export and CSV import are open | `tests/storage.test.ts`; report iframe checked in browser |
+| Data table, graphs, CSV/JSON/SVG/PNG/PDF export, measurements CSV import, self-contained HTML report | Implemented and browser-checked (PDF, PNG and CSV import in Chromium, Firefox and WebKit) | `tests/reporting.test.ts`, `tests/browser/reporting.spec.ts` |
 | Experiments: Simple Harmonic Motion, Ohm's Law and Series/Parallel Circuits, Acid–Base Titration, Refraction and Thin Lenses — theory, procedure, assessment with answers, validation record | Implemented; all `experimental` | `src/experiments/`, `docs/scientific-validation/validation-status.md` |
 | Local workspace: projects, saved runs (IndexedDB), installed-package records; removing a package keeps run records | Implemented; store logic tested with memory and IndexedDB backends (Node `fake-indexeddb` and browser reload runs) | `tests/storage.test.ts`, `tests/indexeddb.test.ts` |
 | Library: built-in packages; `.olpkg` export/import with manifest, SHA-256 file checks and app-version range; imported packages install on the device and survive a reload; remove keeps saved runs | Implemented and checked (browser export/import, tamper rejection, reload, remove); **not signed**; no library index or downloads | `docs/decisions/ADR-0017-olpkg-v01-subset.md` |

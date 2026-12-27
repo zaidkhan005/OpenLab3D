@@ -156,7 +156,7 @@ subset; deviations are recorded in ADR-0011 to ADR-0016.
 | Physics interaction | – | Not implemented (ADR-0015). Manipulation changes model parameters/inputs instead |
 | Scientific models | `src/solvers/shm.ts`, `circuit.ts`, `optics.ts`, `titration.ts` | Four Tier 0 modules in TypeScript, in-process. Python and sidecar tiers not built |
 | Instrumentation | `src/core/measurement.ts`, `src/instruments/catalog.ts` | Implemented: six instrument models with calibration, seeded noise, quantisation, uncertainty budget |
-| Analysis and reporting | `src/analysis/stats.ts`, `experimentAnalysis.ts`, `export.ts`, `graphSvg.ts` | Implemented: statistics, OLS, propagation, steepest-point estimate, CSV/JSON/HTML export, SVG graphs |
+| Analysis and reporting | `src/analysis/stats.ts`, `experimentAnalysis.ts`, `export.ts`, `graphSvg.ts`, `pdf.ts`, `csvImport.ts` | Implemented: statistics, OLS, propagation, steepest-point estimate, CSV/JSON/HTML/PDF export (PDF from standard fonts, vector graph), SVG and PNG graphs, measurements CSV import; `ui/png.ts` converts SVG to PNG in the browser |
 | Data | `src/storage/store.ts` | Web subset: `WorkspaceBackend` interface, IndexedDB backend (version 2: projects, runs, packages, packageBodies), memory backend. No SQLite. UI settings use `localStorage` |
 | Library packages | `src/library/olpkg.ts` | Offline subset (ADR-0017): `.olpkg` export/import with manifest, SHA-256 file checks and version range; persistent local install; remove keeps runs. No signatures, index or downloads |
 

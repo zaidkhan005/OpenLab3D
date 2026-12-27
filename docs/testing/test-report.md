@@ -351,3 +351,95 @@ notice, not a test result).
   WKWebView/WebView2 run.
 - The failure path of the lazy 3D chunk (chunk cannot be loaded) was not
   exercised in a browser (TD-35).
+
+## 11. Addendum — round 7: PDF report, PNG graph and CSV import (2026-12-27)
+
+Backlog B-10 / TD-24. Environment as in §1 (Linux container, 2 vCPU, no GPU);
+Chromium for Testing headless shell 161.0.8219.4, software WebGL2. No Windows,
+macOS, WKWebView or WebView2 run.
+
+### What was added
+
+- `src/analysis/pdf.ts`: PDF report writer with no dependency. Standard PDF
+  fonts (Helvetica, Helvetica-Bold, WinAnsiEncoding), A4 pages, tables, page
+  breaks and page footers; the experiment graph is drawn as vector paths from
+  the same series data as the on-screen SVG graph. Characters outside WinAnsi
+  are transliterated (`Ω` → `ohm`, `θ` → `theta`, `≥` → `>=`).
+- `src/ui/png.ts`: the SVG graph is drawn on a canvas at 2× scale and encoded
+  as PNG.
+- `src/analysis/csvImport.ts`: reads the measurements CSV that the app writes
+  (RFC 4180 quoting, byte-order mark, over-range rows). A row with a
+  non-numeric value or no unit is skipped and reported, never changed. The
+  imported readings replace the readings of the open run; the analysis and the
+  graph are recomputed from them.
+- `src/ui/graphs.ts`: graph series moved into `experimentGraph()` /
+  `shmTrace()`, shared by the SVG graph, the HTML report, the PNG download and
+  the PDF.
+- Buttons: Data tab — Graph PNG, Report PDF, "Import readings from a
+  measurements CSV"; Report tab — Download report (PDF), Graph PNG.
+
+### Category 1 — unit tests
+
+`npx tsc --noEmit` exit 0. `npx vitest run`: **13 test files, 148 tests, all
+passed** (was 12 files / 141 tests). New `tests/reporting.test.ts` (7 tests):
+
+| Test | What it checks |
+| --- | --- |
+| one-page PDF | `%PDF-1.4` header, `%%EOF` trailer, catalog, standard fonts, no embedded font file, sections 1–6, result value, vector path commands present |
+| cross-reference table | `startxref` points at `xref`; every object offset points at an `N 0 obj` header; 90 readings grow the report beyond one page |
+| string encoding | `(`, `)` and `\` escaped; `Ω`, `θ`, `≥` transliterated; `±` and `°` kept |
+| CSV round trip | the app's own measurements CSV parses back to the same id, value, unit, tag, instrument, method, resolution, uncertainty and notes |
+| quoted cells and over-range | quoted comma and doubled quotes parse; empty reading becomes an over-range record |
+| skipped rows | a non-numeric value and a missing unit are skipped with a warning naming the row |
+| rejection | empty file, a file without the measurement columns, and a file with no valid row are rejected with a clear message |
+
+### Category 1 — browser test
+
+New `tests/browser/reporting.spec.ts` (1 test; the suite is now 10 tests per
+engine). It imports a 3-row CSV with the real file input, then downloads the
+PDF and the PNG with real download events. Chromium result on 2026-12-27:
+**1 passed (7.4 s; 13.0 s for the run including the production build and
+preview server)**. The whole Chromium project was then run against the same
+production build: **10 passed in 1.5 min** (gamepad 3, packages 3, reporting 1,
+selection 1, settings 2).
+
+Observed in the browser: toast "Imported 3 readings from readings.csv. Results
+and the graph are recomputed from them."; raw measurement table shows 3 rows;
+results recomputed (mean period 0.9930 ± 0.0006 s, spring constant 20.02 ±
+0.02 N/m); `openlab-report.pdf` starts with `%PDF-` and ends with `%%EOF`;
+`openlab-graph.png` starts with the PNG signature; no console or page errors.
+
+### Independent check of the PDF file
+
+A PDF produced by the app in Chromium (3 imported readings, SHM) was checked
+with poppler-utils 24.02.0 (extracted to `/tmp/pw`, not part of the repo):
+
+- `pdfinfo`: 2 pages, page size 595.28 × 841.89 pt (A4), not encrypted, 18,959
+  bytes.
+- `pdftotext -layout`: sections 1–6 and their tables extract in reading order;
+  page 2 holds the graph labels (period T 0.9919 … 0.9936 s) and sections 5–6.
+
+### Build sizes after this round
+
+`npm run build` exit 0; `npm run check:dist` exit 0. Entry JS 366.3 KB raw /
+113.0 KB gzip (was 108.2 KB), all JavaScript 487.7 KB gzip (budget 2,560 KB),
+`dist/` total 1,952.7 KB raw (budget 9,216 KB). The new code adds about 4.8 KB
+gzip to the entry chunk. Sizes only; no speed measurement.
+
+### Environment note for the next round
+
+The sandbox had no font configuration and no fonts. The Chromium renderer
+crashed (`Target page, context or browser has been closed`) until
+`fontconfig-config` and `fonts-dejavu-core` were extracted to `/tmp/pw` and
+`FONTCONFIG_FILE` pointed at a minimal `fonts.conf`. With that, the browser
+started and the tests above ran. `/tmp/pw` is not in the repository.
+
+### What this round does not show
+
+- Chromium ran the whole suite locally in this round; Firefox and WebKit (all
+  10 specs, including the new one) ran in CI only.
+- The PDF layout is approximate (estimated text width). Long unbroken strings
+  and unusual fonts were not tested; the PDF was not opened in Acrobat or
+  Preview.
+- No CSV files from other tools were imported: only the app's own column names.
+- No target-hardware performance or memory measurement.

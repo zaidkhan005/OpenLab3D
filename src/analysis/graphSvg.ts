@@ -20,7 +20,8 @@ export interface ScatterSvgOptions {
   ySuffix?: string;
 }
 
-function niceBounds(min: number, max: number): [number, number] {
+/** Axis bounds with a small margin, shared with the PDF report graph. */
+export function niceBounds(min: number, max: number): [number, number] {
   if (!Number.isFinite(min) || !Number.isFinite(max)) return [0, 1];
   if (min === max) {
     const pad = Math.abs(min) * 0.1 || 1;

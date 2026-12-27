@@ -5,6 +5,73 @@ remains open. No entry claims a result that was not observed.
 
 ---
 
+## 2026-12-27 — Implementation phase, round 7 (PDF report, PNG graph, CSV import)
+
+Trigger: owner instruction to continue building what is left. This round closes
+the last ready backlog item, B-10 (with TD-24).
+
+### Done
+
+- **PDF report export:** `src/analysis/pdf.ts` writes an A4 PDF report with no
+  dependency. It uses the standard PDF fonts (Helvetica, WinAnsiEncoding), lays
+  out the same six sections as the HTML report (conditions, raw measurements,
+  calculated results, graph, assumptions and limitations, reproducibility
+  record), breaks tables across pages, numbers the pages, and draws the graph
+  as vector paths. Characters outside WinAnsi are transliterated (`Ω` → `ohm`).
+- **PNG graph download:** `src/ui/png.ts` draws the SVG graph on a canvas at 2×
+  scale and encodes a PNG. Buttons in the Data tab and the Report tab.
+- **Measurements CSV import:** `src/analysis/csvImport.ts` reads the CSV the app
+  exports (quoting, byte-order mark, over-range rows). A row with a non-numeric
+  value or no unit is skipped and reported. Data tab file input replaces the
+  readings of the open run; results and graph are recomputed from them.
+- `src/ui/graphs.ts`: series moved to `experimentGraph()` / `shmTrace()`, so the
+  SVG graph, HTML report, PNG and PDF all use one data source.
+- Tests: `tests/reporting.test.ts` (7 tests) and
+  `tests/browser/reporting.spec.ts` (1 test; the browser suite is now 10 tests
+  per engine).
+- Docs updated: `docs/testing/test-report.md` §11, `docs/testing/test-strategy.md`
+  §7, `docs/development-plan.md` (B-10 Done), `TECHNICAL_DEBT.md` (TD-24, TD-18),
+  `REQUIREMENTS.md` (FR-28), `ARCHITECTURE.md`,
+  `docs/architecture/analysis-and-reporting.md`, `README.md`, `tests/README.md`,
+  `src/README.md`.
+
+### Checks and observations (this Linux container, no GPU)
+
+- `npx tsc --noEmit` exit 0; `npx vitest run`: **13 files, 148 tests, passed**.
+- `npm run build` exit 0; `npm run check:dist` exit 0: entry JS 366.3 KB raw /
+  113.0 KB gzip (was 108.2 KB), all JavaScript 487.7 KB gzip, `dist/` 1,952.7
+  KB raw. Sizes only.
+- Chromium `tests/browser/reporting.spec.ts`: **1 passed (7.4 s)**. CSV import
+  toast and recomputed results observed; PDF starts with `%PDF-`; PNG starts
+  with the PNG signature. The whole Chromium project then passed **10 of 10
+  tests in 1.5 min**.
+- The PDF downloaded in Chromium (18,959 bytes) was checked with poppler-utils
+  24.02.0: `pdfinfo` reports 2 A4 pages, not encrypted; `pdftotext -layout`
+  extracts sections 1–6 and the graph tick labels.
+- Environment: the sandbox had no fonts and no font configuration; the Chromium
+  renderer crashed until `fontconfig-config` and `fonts-dejavu-core` were
+  extracted to `/tmp/pw` with a minimal `fonts.conf` (`FONTCONFIG_FILE`).
+- First PDF draft put the short sample report on two pages and repeated tick
+  labels rounded to 3 significant figures; graph height and tick decimals were
+  fixed, and the test `writes a one-page PDF ...` then observed 1 page.
+
+### Not done / open
+
+- Chromium ran the whole suite locally this round; Firefox and WebKit (all 10
+  specs) ran in CI only.
+- PDF text metrics are estimated, so wrapping is approximate; no curve-fit or
+  free-text discussion section in the PDF.
+- CSV import accepts only the app's own column names.
+- GLB apparatus pipeline (B-07) and the blocked items (Tauri shell, tracking,
+  benchmarks, usability tests) remain open.
+
+### Next
+
+1. GLB apparatus assets through a build-time pipeline (B-07), the last ready
+   backlog item.
+
+---
+
 ## 2026-12-25 — Implementation phase, round 6 (bundle size, IndexedDB tests, dist gate)
 
 Trigger: owner instruction to complete the application correctly. This round

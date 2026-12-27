@@ -36,7 +36,10 @@ import {
 } from './library/olpkg';
 import type { LabScene, SceneCallbacks } from './scene/LabScene';
 import { renderMarkdown } from './ui/markdown';
-import { experimentGraphSvg, shmTraceSvg } from './ui/graphs';
+import { experimentGraph, experimentGraphSvg, shmTraceSvg } from './ui/graphs';
+import { buildReportPdf, countPdfPages } from './analysis/pdf';
+import { parseMeasurementsCsv } from './analysis/csvImport';
+import { svgToPngBlob } from './ui/png';
 import { ammeter, burette, metreRuler, phMeter, photogate, voltmeter } from './instruments/catalog';
 import { PeriodTimer } from './experiments/periodTimer';
 
@@ -596,6 +599,69 @@ export default function App() {
     });
   })();
 
+  const downloadPdfReport = () => {
+    const rec = makeRecord(newRunId(), 'Report run');
+    if (!rec) return;
+    try {
+      const bytes = buildReportPdf({
+        appVersion: APP_VERSION,
+        experimentTitle: pkg.definition.name.en,
+        experimentId: pkg.manifest.id,
+        experimentVersion: pkg.manifest.version,
+        validationStatus: pkg.definition.validationStatus,
+        solverId: solver.id,
+        solverVersion: solver.version,
+        generatedAt: new Date().toLocaleString(),
+        run: rec,
+        assumptions: pkg.definition.assumptions,
+        limitations: pkg.definition.limitations,
+        graph: experimentGraph(pkg, measurements),
+      });
+      downloadBlob('openlab-report.pdf', new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' }));
+      showToast(`PDF report made: ${countPdfPages(bytes)} page(s), ${bytes.length} bytes.`);
+    } catch (e) {
+      showToast(`PDF export failed: ${(e as Error).message}`, 'error');
+    }
+  };
+
+  const downloadGraphPng = async () => {
+    try {
+      const blob = await svgToPngBlob(experimentGraphSvg(pkg, measurements));
+      downloadBlob('openlab-graph.png', blob);
+      showToast('Graph saved as PNG (2x scale).');
+    } catch (e) {
+      showToast(`PNG export failed: ${(e as Error).message}`, 'error');
+    }
+  };
+
+  const importMeasurements = async (file: File) => {
+    const current = runRef.current;
+    if (!current) return;
+    try {
+      const parsed = parseMeasurementsCsv(await file.text());
+      const snapshot = current.snapshot();
+      snapshot.measurements = parsed.records.map((m) => ({ ...m, runId: '' }));
+      snapshot.readingCounter = parsed.records.length;
+      snapshot.status = 'paused';
+      snapshot.events = [
+        ...snapshot.events,
+        {
+          simTime: snapshot.stepCount * snapshot.dt,
+          type: 'dataset.imported',
+          source: 'user',
+          message: `Imported ${parsed.records.length} readings from ${file.name}`,
+          data: { file: file.name, records: parsed.records.length, skipped: parsed.warnings.length },
+        },
+      ];
+      current.restore(snapshot);
+      forceTick();
+      const skipped = parsed.warnings.length > 0 ? ` ${parsed.warnings.length} row(s) skipped: ${parsed.warnings.join('; ')}` : '';
+      showToast(`Imported ${parsed.records.length} readings from ${file.name}. Results and the graph are recomputed from them.${skipped}`, parsed.warnings.length > 0 ? 'error' : 'info');
+    } catch (e) {
+      showToast(`Import failed: ${(e as Error).message}`, 'error');
+    }
+  };
+
   const saveRun = async () => {
     const rec = makeRecord(newRunId(), `${pkg.definition.name.en}`);
     if (!rec) return;
@@ -1039,6 +1105,24 @@ export default function App() {
                   <button onClick={() => download('openlab-graph.svg', experimentGraphSvg(pkg, measurements), 'image/svg+xml')}>
                     Graph SVG
                   </button>
+                  <button onClick={() => void downloadGraphPng()}>Graph PNG</button>
+                  <button onClick={downloadPdfReport}>Report PDF</button>
+                </div>
+                <div className="field">
+                  <label htmlFor="dataset_csv">Import readings from a measurements CSV</label>
+                  <input
+                    id="dataset_csv"
+                    type="file"
+                    accept=".csv,text/csv"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void importMeasurements(f);
+                      e.target.value = '';
+                    }}
+                  />
+                  <div className="hint">
+                    Use a file in the same format as “Measurements CSV”. The rows replace the readings of this run; the calculated results and the graph are then recomputed from them. A row with a non-numeric value is skipped and reported; it is never changed.
+                  </div>
                 </div>
 
                 <h2 className="section">Saved runs on this device ({savedRuns.length})</h2>
@@ -1167,8 +1251,14 @@ export default function App() {
                   The report labels simulated conditions, modelled measurements, calculated results, and assumptions/limitations separately. It states the validation status and software versions.
                 </div>
                 <div className="actions">
-                  <button className="primary" onClick={() => download('openlab-report.html', reportHtml, 'text/html')}>
+                  <button className="primary" onClick={downloadPdfReport}>
+                    Download report (PDF)
+                  </button>
+                  <button onClick={() => download('openlab-report.html', reportHtml, 'text/html')}>
                     Download report (HTML)
+                  </button>
+                  <button onClick={() => void downloadGraphPng()}>
+                    Graph PNG
                   </button>
                   <button onClick={() => download('openlab-measurements.csv', measurementsToCSV(measurements), 'text/csv')} disabled={measurements.length === 0}>
                     Measurements CSV
@@ -1178,7 +1268,9 @@ export default function App() {
                   </button>
                 </div>
                 <iframe className="iframe-report" title="Report preview" srcDoc={reportHtml} sandbox="" />
-                <div className="note">PDF export is not implemented in this build; use the browser print dialog on the downloaded HTML report.</div>
+                <div className="note">
+                  The PDF is made in this browser: A4 pages, standard PDF fonts, the same sections and the graph drawn as vector paths. Symbols outside the PDF standard font (for example Ω or θ) are written as plain words such as “ohm” or “theta”.
+                </div>
               </>
             )}
 
