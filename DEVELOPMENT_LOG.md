@@ -62,7 +62,10 @@ the last ready backlog item, B-10 (with TD-24).
   smaller; keyboard-only and touch input still open). Chromium: 1 passed
   (19.5 s). The suite is now 11 tests per engine.
 - `.github/workflows/ci.yml`: `actions/checkout@v4` and `actions/setup-node@v4`
-  raised to v5, which should remove the Node.js 20 warning annotation.
+  raised to v5. The next CI run (commit `4059dfd`, push run 52143869687 and
+  pull-request run 52143874440, both success on attempt 1) ran the v5 actions,
+  passed 11 browser tests in three engines in 3.4 min, and the check run has no
+  annotations: the Node.js 20 warning is gone.
 - CI for commit `ed81b23` (before the follow-up): push run 52142371966 and
   pull-request run 52142367779, both **success** on attempt 1, 3.1 and 3.4 min;
   browser step 2.4 and 2.5 min.

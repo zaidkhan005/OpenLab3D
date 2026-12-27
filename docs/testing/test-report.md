@@ -440,6 +440,14 @@ locally. The job log was not read, so per-test CI output and retry use were not
 checked. The actions were then upgraded to v5 to clear the Node.js 20 warning
 annotation.
 
+Commit `4059dfd` (the window-size test and `actions/checkout@v5`,
+`actions/setup-node@v5`): push run 52143869687 (17:18:24 to 17:22:43 UTC) and
+pull-request run 52143874440 (17:18:18 to 17:22:44 UTC), both conclusion
+**success** on attempt 1. The browser step ran 17:19:16 to 17:22:41 UTC
+(3.4 min) and passed the 11 tests in Chromium, Firefox and WebKit. Both v5
+actions ran as written, and the check run has **no annotations**: the Node.js 20
+deprecation warning is gone.
+
 ### Build sizes after this round
 
 `npm run build` exit 0; `npm run check:dist` exit 0. Entry JS 366.3 KB raw /
