@@ -90,6 +90,7 @@ Gamepad (standard mapping, on by default in Controls): left stick moves, right s
 | [src/](src/) | Application source (React UI, Babylon.js scene, solvers, instruments, storage) |
 | [tests/](tests/) | Vitest unit and scientific validation tests; `tests/browser/` holds the Playwright browser tests |
 | [docs/development-plan.md](docs/development-plan.md) | Master plan, audit, prioritised backlog, blocked items |
+| [docs/help-needed.md](docs/help-needed.md) | What the owner must supply or decide, with step-by-step instructions |
 | [docs/testing/test-report.md](docs/testing/test-report.md) | What was run on 2026-12-23 and what it does not show |
 | [docs/scientific-validation/validation-status.md](docs/scientific-validation/validation-status.md) | Validation results and criteria for "validated" |
 | [docs/architecture/](docs/architecture/) | Detailed architecture designs |

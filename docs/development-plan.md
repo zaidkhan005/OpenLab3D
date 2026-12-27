@@ -122,6 +122,10 @@ TD-31, TD-35).
 
 ## 5. Blocked items and what is missing
 
+Step-by-step instructions for the owner are in
+[help-needed.md](help-needed.md): how to run the app, how to measure, how to run
+a usability session, how to make a signing key, and what to send back.
+
 | Missing resource | Blocked work | What is already prepared | Verification procedure ready |
 | --- | --- | --- | --- |
 | Rust toolchain (`cargo`, `rustc`), Windows/macOS machines | Tauri shell, signed installers, WKWebView/WebView2 probes | Web build with relative paths; storage backend interface | `research/benchmark-methodology/` and M1-01 plan |
