@@ -44,7 +44,9 @@ in a browser, and reports what stays blocked.
   run row shows its id and not its label) plus the expected sandbox console
   message. The tests were corrected; the app was not changed for those three.
 - Firefox and WebKit were not run locally (the sandbox has only the Chromium
-  browser installed); CI runs all three engines.
+  browser installed). CI ran all three engines: commit `3171f60`, push run
+  52147409909 and pull-request run 52147415528, both **success** on attempt 1,
+  with no annotations. The browser step passed all 15 tests in each engine.
 
 ### What this round does not show
 

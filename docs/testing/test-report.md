@@ -516,3 +516,12 @@ and the canvas.
 - The tab list does not use roving tabindex: the arrow keys do not change tabs.
 - The 3D chunk test blocks the request in the browser; it does not test a
   packaged desktop build with a missing file (that check belongs to B-01).
+
+### CI result for round 8
+
+Commit `3171f60`: push run 52147409909 (17:47:14 to 17:51:38 UTC) and
+pull-request run 52147415528 (17:47:17 to 17:52:09 UTC), both conclusion
+**success** on attempt 1. The browser step ran the 15 tests in Chromium,
+Firefox and WebKit, which means the keyboard, touch, upgrade and lazy-chunk
+tests passed in all three engines. The check run has **no annotations**. The
+job log was not read, so per-test output and retry use were not checked.
