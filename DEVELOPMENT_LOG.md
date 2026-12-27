@@ -5,6 +5,57 @@ remains open. No entry claims a result that was not observed.
 
 ---
 
+## 2026-12-27 — Implementation phase, round 8 (input and fallback checks)
+
+Trigger: owner instruction to finish what is left. The last ready backlog item
+(B-10) was done in round 7. B-07 needs real GLB models, B-09 is not needed by
+any current experiment, and the rest need hardware, a toolchain or an owner
+decision. This round therefore closes the verification gaps that can be closed
+in a browser, and reports what stays blocked.
+
+### Done
+
+- **Keyboard-only pass** (`tests/browser/keyboard.spec.ts`): no mouse is used.
+  Tab reaches the canvas and the simulation buttons; Enter starts and pauses;
+  Shift+Tab goes back (no focus trap); arrow keys step a slider; every tab
+  opens with Enter; the focused control shows an outline.
+- **Focus mark fixed** (`src/styles.css`): the 3D canvas had `outline: none`, so
+  keyboard focus on it was invisible. The rule was replaced by a
+  `:focus-visible` outline for buttons, selects, inputs, tabs and the canvas.
+- **Touch input** (`tests/browser/touch.spec.ts`, context with `hasTouch`): a tap
+  on the mass selects it and a tap on empty space deselects it.
+- **Workspace upgrade in a real browser** (`tests/browser/upgrade.spec.ts`): a
+  version-1 IndexedDB database is written in the browser, the app then opens
+  it; the version becomes 2, the four stores exist, the old run is listed, and
+  a new save from the interface is stored.
+- **Lazy 3D chunk failure path** (`tests/browser/lazy-failure.spec.ts`): the
+  `LabScene-*.js` request is aborted; the app shows “3D view failed to load”
+  and a reading, the results table and the report still work.
+- `tests/browser/helpers.ts`: `unexpectedErrors()` collects the console
+  messages the app causes on purpose (the sandboxed report preview).
+- Docs updated: `TECHNICAL_DEBT.md` (TD-13, TD-23, TD-31, TD-35),
+  `docs/testing/test-report.md` §12, `tests/README.md`, `ROADMAP.md` counts.
+
+### Checks and observations (this Linux container, no GPU)
+
+- Chromium: the four new tests **4 passed (28.6 s)** on the production bundle.
+  The first run had three failures, all in the tests themselves (the pause
+  button is labelled “Resume”, the table unit is “ohm” and not “Ω”, the saved
+  run row shows its id and not its label) plus the expected sandbox console
+  message. The tests were corrected; the app was not changed for those three.
+- Firefox and WebKit were not run locally (the sandbox has only the Chromium
+  browser installed); CI runs all three engines.
+
+### What this round does not show
+
+- A tap is the only touch gesture checked; touch drag-to-look and pinch are not
+  implemented as gestures and were not tested. No physical touch screen.
+- No screen-reader audit, no physical gamepad, no target hardware.
+- The tab list is not a roving-tabindex tab widget; Tab moves through all seven
+  tabs and the arrow keys do not change tabs.
+
+---
+
 ## 2026-12-27 — Implementation phase, round 7 (PDF report, PNG graph, CSV import)
 
 Trigger: owner instruction to continue building what is left. This round closes

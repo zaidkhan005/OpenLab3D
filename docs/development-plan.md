@@ -109,7 +109,10 @@ suite (B-04). Done in the sixth round (2026-12-25): bundle reduction with deep
 Babylon imports and a lazy 3D chunk (B-18), IndexedDB tests and versioned
 migrations (B-19), bundle-budget and licence-notice gate in CI (B-20), run id stamped on saved measurements (TD-25), SVG graph download, and a browser test
 for click selection, grab and deselect. Done in the seventh round (2026-12-27):
-PDF report export, PNG graph download and measurements CSV import (B-10, TD-24).
+PDF report export, PNG graph download and measurements CSV import (B-10, TD-24). Done
+in the eighth round (2026-12-27): keyboard-only, touch, real-browser workspace
+upgrade and lazy-chunk fallback checks, plus a visible focus mark (TD-13, TD-23,
+TD-31, TD-35).
 
 1. Replace primitive apparatus with GLB assets from a build-time pipeline (B-07).
 2. Add package signing only when a key and release process exist; add the library index and downloads after OQ-10 (B-21).

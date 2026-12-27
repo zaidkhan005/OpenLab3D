@@ -61,6 +61,16 @@ export function collectErrors(page: Page): string[] {
   return errors;
 }
 
+/**
+ * Removes console messages that the app causes on purpose: the report preview
+ * is a sandboxed iframe (no scripts), so the browser logs the blocked script
+ * execution of its inline script. Pass extra substrings to ignore for a test.
+ */
+export function unexpectedErrors(errors: string[], extraIgnored: string[] = []): string[] {
+  const ignored = ["Blocked script execution in 'about:srcdoc'", ...extraIgnored];
+  return errors.filter((e) => !ignored.some((text) => e.includes(text)));
+}
+
 /** Opens the app and waits until the header, the 3D canvas and the first scene are ready. */
 export async function openApp(page: Page): Promise<void> {
   await page.goto('/', { waitUntil: 'load' });

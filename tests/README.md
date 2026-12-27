@@ -45,12 +45,19 @@ Linux machine without a display run the suite under a virtual display:
 | `packages.spec.ts` | 3 | `.olpkg` export, tampered package rejected, valid package installs / runs / survives reload / removal keeps the saved run |
 | `gamepad.spec.ts` | 3 | Synthetic standard gamepad: status, stick moves the view, enable toggle, discrete buttons raise no errors |
 | `selection.spec.ts` | 1 | Real mouse click on the SHM mass selects it (ray picking); `G` grabs and releases; clicking empty bench space deselects |
-| `helpers.ts` | – | Shared helpers (fake gamepad, error collector, tabs) |
+| `reporting.spec.ts` | 1 | PDF report, PNG graph and measurements CSV import from the Data and Report tabs |
+| `viewport.spec.ts` | 1 | Every tab and Start/Pause at 1024×768 and 1920×1080, with no horizontal overflow |
+| `keyboard.spec.ts` | 1 | Keyboard only, no mouse: Tab reaches every control, Enter starts and pauses, arrows step a slider, every tab opens, focus ring is visible |
+| `touch.spec.ts` | 1 | Touch context: a tap selects the mass, a tap on empty space deselects it |
+| `upgrade.spec.ts` | 1 | A version-1 IndexedDB database written in the browser, then opened by the app: version becomes 2, records survive, new saves work |
+| `lazy-failure.spec.ts` | 1 | The 3D chunk request is blocked: the app reports it, and readings, results and the report still work |
+| `helpers.ts` | – | Shared helpers (fake gamepad, error collector, expected console messages, tabs) |
 
 Results and limits: [docs/testing/test-report.md](../docs/testing/test-report.md) §9 and §10.
-The browser suite has 11 tests per engine (33 runs) at 1440×900, plus a window-size test at 1024×768 and 1920×1080, and uses a
-synthetic gamepad; the selection test uses real mouse and keyboard events. No
-physical gamepad, mobile browser or target hardware were tested.
+The browser suite has 15 tests per engine (45 runs) at 1440×900, one of them at
+1024×768 and 1920×1080, and uses a synthetic gamepad; the selection, keyboard
+and touch tests use real input events. No physical gamepad, physical touch
+screen, screen reader, mobile browser or target hardware were tested.
 
 No fixture recordings are stored in the repository; fixtures must come from
 consenting team members, stay local, and never be uploaded.

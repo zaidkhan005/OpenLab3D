@@ -153,8 +153,22 @@ button.danger {
   width: 100%;
   height: 100%;
   display: block;
-  outline: none;
   touch-action: none;
+}
+
+/* Keyboard-only use needs a visible focus mark (TD-31). The canvas fills the
+   viewport, so its ring is drawn inside the edge. */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+[role='tab']:focus-visible,
+.viewport canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.viewport canvas:focus-visible {
+  outline-offset: -3px;
 }
 
 .hud {

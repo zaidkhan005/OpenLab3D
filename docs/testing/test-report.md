@@ -474,3 +474,45 @@ started and the tests above ran. `/tmp/pw` is not in the repository.
   Preview.
 - No CSV files from other tools were imported: only the app's own column names.
 - No target-hardware performance or memory measurement.
+
+## 12. Addendum — round 8: input and fallback checks (2026-12-27)
+
+Method: the same production bundle and Playwright setup as §11 (`vite build`,
+`vite preview`, software WebGL2). Four new tests, each in Chromium, Firefox and
+WebKit in CI; Chromium was run locally here. None of them measures speed or
+science results; they check input paths and behaviour when a part fails.
+
+### What was added
+
+| Test | Gap | What it checks |
+| --- | --- | --- |
+| `tests/browser/keyboard.spec.ts` | TD-31 | No mouse: Tab reaches the canvas and the simulation buttons; Enter starts, pauses and resumes; Shift+Tab goes back, so focus is not trapped; arrow keys step the parameter slider; all seven tabs open with Enter; the focused button has a visible outline |
+| `tests/browser/touch.spec.ts` | TD-31 | Context with `hasTouch`: a tap on the mass selects it; a tap on empty bench space deselects it |
+| `tests/browser/upgrade.spec.ts` | TD-13 | A version-1 IndexedDB database is written by the test in the browser, then opened by the app: the version becomes 2, the four stores exist, the old run is listed in the Data tab, and a new save from the interface is stored |
+| `tests/browser/lazy-failure.spec.ts` | TD-35 | The `LabScene-*.js` request is aborted: the app shows “3D view failed to load”, and a reading, the results table and the report still work |
+
+The keyboard test found one real defect: `src/styles.css` set `outline: none`
+on the 3D canvas, so keyboard focus on the canvas could not be seen. The rule
+was replaced by a `:focus-visible` outline for buttons, selects, inputs, tabs
+and the canvas.
+
+### Result on 2026-12-27 (this container, headless Chromium 161)
+
+- `npx playwright test --project=chromium keyboard touch upgrade lazy-failure`:
+  **4 passed (28.6 s)**. The first run had three failures, all in the test code:
+  the paused button is labelled “Resume” and not “Start”, the results table
+  shows the unit as “ohm”, and the saved-run row shows the run id and not the
+  run label. The tests were corrected; the app was not changed for those three.
+  The fourth failure was the expected console message of the sandboxed report
+  preview, now collected by `unexpectedErrors()` in `tests/browser/helpers.ts`.
+- The browser suite is now 15 tests per engine (45 runs in CI).
+
+### What this round does not show
+
+- Firefox and WebKit did not run locally: only the Chromium browser is
+  installed in this container. CI runs all three engines.
+- A tap is the only touch gesture checked. Touch drag-to-look and pinch are not
+  tested. No physical touch screen, no screen reader, no physical gamepad.
+- The tab list does not use roving tabindex: the arrow keys do not change tabs.
+- The 3D chunk test blocks the request in the browser; it does not test a
+  packaged desktop build with a missing file (that check belongs to B-01).
