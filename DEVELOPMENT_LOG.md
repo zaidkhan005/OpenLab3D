@@ -55,10 +55,22 @@ the last ready backlog item, B-10 (with TD-24).
   labels rounded to 3 significant figures; graph height and tick decimals were
   fixed, and the test `writes a one-page PDF ...` then observed 1 page.
 
+### Follow-up in the same round
+
+- New `tests/browser/viewport.spec.ts`: at 1024×768 and 1920×1080 there is no
+  horizontal overflow, Start/Pause works and all seven tabs open (TD-31 made
+  smaller; keyboard-only and touch input still open). Chromium: 1 passed
+  (19.5 s). The suite is now 11 tests per engine.
+- `.github/workflows/ci.yml`: `actions/checkout@v4` and `actions/setup-node@v4`
+  raised to v5, which should remove the Node.js 20 warning annotation.
+- CI for commit `ed81b23` (before the follow-up): push run 52142371966 and
+  pull-request run 52142367779, both **success** on attempt 1, 3.1 and 3.4 min;
+  browser step 2.4 and 2.5 min.
+
 ### Not done / open
 
-- Chromium ran the whole suite locally this round; Firefox and WebKit (all 10
-  specs) ran in CI only.
+- Chromium ran the whole suite locally this round; Firefox and WebKit ran in
+  CI only.
 - PDF text metrics are estimated, so wrapping is approximate; no curve-fit or
   free-text discussion section in the PDF.
 - CSV import accepts only the app's own column names.

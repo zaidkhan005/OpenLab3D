@@ -29,7 +29,7 @@ npm run typecheck  # tsc --noEmit
 npm run build      # production build in dist/ plus third-party licence notices
 npm run check:dist # bundle-size budgets and licence-notice check (CI gate)
 npm run preview    # serve the built dist/
-npm run test:e2e   # 10 browser tests in Chromium, Firefox and WebKit (Playwright; first time: npx playwright install chromium firefox webkit)
+npm run test:e2e   # 11 browser tests in Chromium, Firefox and WebKit (Playwright; first time: npx playwright install chromium firefox webkit)
 ```
 
 Firefox runs headed in the browser tests because headless Firefox on Linux has

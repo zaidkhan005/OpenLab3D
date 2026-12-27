@@ -403,6 +403,14 @@ preview server)**. The whole Chromium project was then run against the same
 production build: **10 passed in 1.5 min** (gamepad 3, packages 3, reporting 1,
 selection 1, settings 2).
 
+New `tests/browser/viewport.spec.ts` (window-size pass for TD-31): at 1024×768
+and at 1920×1080 the page has no horizontal overflow, the Start and Pause
+buttons work, and all seven tabs open. Chromium result: **1 passed (19.5 s)**.
+The report preview is a sandboxed iframe by design, so Chromium logs an
+informational console error ("Blocked script execution in 'about:srcdoc'");
+the test filters exactly that message and nothing else. The browser suite is now
+11 tests per engine.
+
 Observed in the browser: toast "Imported 3 readings from readings.csv. Results
 and the graph are recomputed from them."; raw measurement table shows 3 rows;
 results recomputed (mean period 0.9930 ± 0.0006 s, spring constant 20.02 ±
@@ -418,6 +426,19 @@ with poppler-utils 24.02.0 (extracted to `/tmp/pw`, not part of the repo):
   bytes.
 - `pdftotext -layout`: sections 1–6 and their tables extract in reading order;
   page 2 holds the graph labels (period T 0.9919 … 0.9936 s) and sections 5–6.
+
+### CI result for the PDF/PNG/CSV round
+
+Commit `ed81b23`, both runs finished with conclusion **success** on attempt 1:
+push run 52142371966 (17:06:24 to 17:09:29 UTC, 3.1 min; browser step 17:07:02
+to 17:09:27 UTC, 2.4 min) and pull-request run 52142367779 (17:06:34 to
+17:10:12 UTC, 3.4 min; browser step 17:07:40 to 17:10:06 UTC, 2.5 min). All
+steps succeeded, including "Bundle budget and licence notices" and the
+three-engine browser step; the report upload step was skipped as expected. This
+covers Firefox and WebKit runs of the new reporting test, which were not run
+locally. The job log was not read, so per-test CI output and retry use were not
+checked. The actions were then upgraded to v5 to clear the Node.js 20 warning
+annotation.
 
 ### Build sizes after this round
 
@@ -436,8 +457,10 @@ started and the tests above ran. `/tmp/pw` is not in the repository.
 
 ### What this round does not show
 
-- Chromium ran the whole suite locally in this round; Firefox and WebKit (all
-  10 specs, including the new one) ran in CI only.
+- Chromium ran the whole suite locally in this round; Firefox and WebKit ran in
+  CI only.
+- Keyboard focus order and a keyboard-only pass without a mouse were still not
+  checked, and there is no touch-input test.
 - The PDF layout is approximate (estimated text width). Long unbroken strings
   and unusual fonts were not tested; the PDF was not opened in Acrobat or
   Preview.
